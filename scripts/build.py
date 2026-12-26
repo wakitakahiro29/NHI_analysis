@@ -11,146 +11,204 @@ YEARS = ["FY2022", "FY2023", "FY2024", "FY2025", "FY2026"]
 have = {f.name for f in font_manager.fontManager.ttflist}
 plt.rcParams["font.family"] = next((f for f in ("Noto Sans CJK JP", "Hiragino Sans", "Yu Gothic") if f in have), "sans-serif")
 plt.rcParams["svg.hashsalt"] = "nhi"
+INK = "#26313d"
+COL = {"rev": "#2F6DB5", "cost": "#C4552D", "group": "#6b7680", "div": "#1D8A68", "loan": "#7A4FA3"}
 
 D = {}
 for r in csv.DictReader(open(ROOT / "data/statements.csv", encoding="utf-8")):
     D[r["entity"], r["item"]] = {y: (float(r[y]) / 1000 if r[y] else None) for y in YEARS}  # JPY bn
-g = lambda e, i, y: D[e, i][y]
 
 
-def flows(y):
-    c = lambda i: g("NHI_consolidated", i, y)
-    p = lambda i: g("NHI_parent", i, y)
-    m = lambda i: g("NAM", i, y)
-    n = lambda i: g("NSC", i, y)
+def income(y):
+    """company -> (ins, outs, net income)。各edgeは (相手, 内容, JPY bn, 種類)。負のamountは反対側に移す。"""
+    c, p, s, m = ((lambda i, e=e: D[e, i][y]) for e in ("NHI_consolidated", "NHI_parent", "NSC", "NAM"))
     fee = m("fee_paid_to_NSC")
-    cap = n("dividend_paid_from_capital_surplus") or 0
-    non_op = p("ordinary_profit") - (p("operating_revenue") - p("operating_expense"))  # 営業外損益（net）
-    return [  # panel, from, to, 内容, JPY bn, 種類
-        ("A", "Outside", "NHI group", "revenue", c("net_revenue"), "reported"),
-        ("A", "NHI group", "Outside", "cost", c("net_revenue") - c("net_income"), "derived"),
-        ("B", "Affiliates", "NHI", "revenue（interest・usage fee）", p("operating_revenue") - p("dividend_from_affiliates"), "derived"),
-        ("B", "Outside", "NHI", "revenue（asset saleなど）", p("extraordinary_gain") + non_op, "derived"),
-        ("B", "NHI", "Outside", "cost", p("operating_expense") + p("extraordinary_loss") + p("income_tax"), "derived"),
-        ("B", "Outside", "NSC", "revenue", n("net_revenue") - fee, "derived"),
-        ("B", "NSC", "Outside", "cost", n("net_revenue") - n("net_income"), "derived"),
-        ("B", "Outside", "NAM", "revenue", m("revenue"), "reported"),
-        ("B", "NAM", "NSC", "sales fee", fee, "reported"),
-        ("B", "NAM", "Outside", "cost", m("revenue") - m("net_income") - fee, "derived"),
-        ("C", "NSC", "NHI", "dividend", n("dividend_paid"), "derived" if y == "FY2026" else "reported"),
-        ("C", "NAM", "NHI", "dividend", m("dividend_paid"), "reported"),
-        ("C", "Other affiliates", "NHI", "dividend", p("dividend_from_affiliates") - (n("dividend_paid") - cap) - m("dividend_paid"), "derived"),
-        ("C", "NHI", "Shareholders", "dividend", p("dividend_paid"), "reported"),
-        ("C", "NHI", "Shareholders", "share buyback", p("share_buyback"), "reported"),
-    ]
+    div_nsc = s("dividend_paid") - s("dividend_paid_from_capital_surplus")
+    R, C, G, V = "rev", "cost", "group", "div"
+    raw = {
+        "NHI連結": ([
+            ("client", "委託・投信募集手数料", c("commissions"), R), ("client", "投資銀行手数料", c("investment_banking_fees"), R),
+            ("client", "asset management手数料", c("asset_management_fees"), R), ("market", "trading", c("trading"), R),
+            ("market", "interest（net）", c("net_interest"), R), ("market", "投資損益（PE・株式）", c("private_equity_debt") + c("investment_equity_securities"), R),
+            ("other", "その他のrevenue", c("other_revenue"), R)], [
+            ("employee", "人件費", c("compensation"), C), ("broker", "支払手数料", c("commissions_paid"), C), ("vendor", "IT・通信", c("it_communication"), C),
+            ("landlord", "不動産", c("occupancy"), C), ("vendor", "事業促進", c("business_development"), C), ("other", "その他のcost", c("other_expense"), C),
+            ("government", "tax", c("income_tax"), C), ("NCI", "非支配持分", c("non_controlling_interest"), C)], c("net_income")),
+        "NHI単体": ([
+            ("NSC", "dividend", div_nsc, V), ("NAM", "dividend", m("dividend_paid"), V),
+            ("other affiliates", "dividend", p("dividend_from_affiliates") - div_nsc - m("dividend_paid"), V),
+            ("NSC", "loan interest", s("interest_paid_to_NHI"), G), ("NAM", "loan interest", m("interest_paid_to_NHI"), G),
+            ("other affiliates", "loan interest", p("loan_interest_from_affiliates") - s("interest_paid_to_NHI") - m("interest_paid_to_NHI"), G),
+            ("NSC", "system利用料", s("system_fee_paid_to_NHI"), G),
+            ("other affiliates", "system利用料", p("asset_usage_fee") - s("system_fee_paid_to_NHI"), G),
+            ("affiliates", "商標使用料", p("trademark_fee"), G), ("affiliates", "rent・その他", p("rent_income") + p("other_revenue"), G),
+            ("market", "asset saleなど", p("extraordinary_gain") + p("ordinary_profit") - p("operating_revenue") + p("operating_expense"), R)], [
+            ("lender", "interest", p("interest_expense"), C), ("employee", "人件費", p("personnel"), C), ("vendor", "事務・IT", p("office_it"), C),
+            ("landlord", "不動産", p("occupancy"), C), ("-", "減価償却", p("depreciation"), C),
+            ("other", "その他のcost", p("taxes_and_dues") + p("other_expense"), C), ("-", "特別損失", p("extraordinary_loss"), C),
+            ("government", "tax", p("income_tax"), C)], p("net_income")),
+        "NSC": ([
+            ("NAM", "sales fee", fee, G), ("client", "その他の受入手数料", s("commissions_received") - fee, R), ("market", "trading", s("trading"), R),
+            ("market", "interest（net、NHI以外）", s("financial_revenue") - s("financial_expense") + s("interest_paid_to_NHI"), R)], [
+            ("NHI", "loan interest", s("interest_paid_to_NHI"), G), ("NHI", "system利用料", s("system_fee_paid_to_NHI"), G),
+            ("employee", "人件費", s("personnel"), C), ("vendor", "取引関係費", s("transaction_related"), C),
+            ("vendor", "事務費（NHI以外）", s("office_it") - s("system_fee_paid_to_NHI"), C), ("landlord", "不動産", s("occupancy"), C),
+            ("other", "その他のcost", s("depreciation") + s("taxes_and_dues") + s("other_expense"), C),
+            ("-", "営業外・特別損益", s("operating_profit") - s("pretax_profit"), C), ("government", "tax", s("income_tax"), C)], s("net_income")),
+        "NAM": ([
+            ("client", "投信のfee（委託者報酬）", m("fund_management_fee"), R), ("client", "advisory fee（運用受託報酬）", m("advisory_fee") + m("other_revenue"), R),
+            ("NAMのsubsidiary", "dividend", m("dividend_received"), V),
+            ("other", "営業外・特別損益", m("pretax_profit") - m("operating_profit") - m("dividend_received") - m("money_trust_pl") + m("interest_paid_to_NHI"), R)], [
+            ("NSC", "sales fee", fee, G), ("他のdistributor", "sales fee", m("commissions_paid_total") - fee, C),
+            ("他のmanagerなど", "調査・運用委託費", m("research_expense"), C),
+            ("vendor", "その他の営業費用", m("operating_cost_total") - m("commissions_paid_total") - m("research_expense"), C),
+            ("employee", "人件費", m("salaries") + m("retirement_benefit"), C),
+            ("other", "その他の一般管理費", m("sga_total") - m("salaries") - m("retirement_benefit"), C),
+            ("NHI", "loan interest", m("interest_paid_to_NHI"), G), ("market", "金銭の信託のloss", -m("money_trust_pl"), C),
+            ("government", "tax", m("pretax_profit") - m("net_income"), C)], m("net_income")),
+    }
+    out = {}
+    for k, (i, o, ni) in raw.items():
+        flip = lambda e, t: (e[0], e[1], -e[2], t if e[3] in ("rev", "cost") else e[3])
+        ins = [e for e in i if e[2] > 0] + [flip(e, "rev") for e in o if e[2] < 0]
+        outs = [e for e in o if e[2] > 0] + [flip(e, "cost") for e in i if e[2] < 0]
+        gap = sum(e[2] for e in ins) - sum(e[2] for e in outs) - ni
+        assert abs(gap) < .006, (y, k, gap)  # arrowとnet incomeの整合（百万円の端数だけallow）
+        assert all(e[2] >= 0 for e in i + o if e[3] in ("group", "div")), (y, k)
+        out[k] = (ins, outs, ni)
+    return out
+
+
+def capital(y):
+    p, s, m = ((lambda i, e=e: D[e, i][y]) for e in ("NHI_parent", "NSC", "NAM"))
+    dn = s("dividend_paid") - s("dividend_paid_from_capital_surplus")
+    nsc_l, nam_l = s("short_term_borrowing_from_NHI") + s("long_term_borrowing_from_NHI"), m("borrowing_from_NHI")
+    return {
+        "dividend": [("NSC", "NHI", "dividend", s("dividend_paid")), ("NAM", "NHI", "dividend", m("dividend_paid")),
+                     ("other affiliates", "NHI", "dividend", p("dividend_from_affiliates") - dn - m("dividend_paid")),
+                     ("NHI", "shareholder", "dividend", p("dividend_paid")), ("NHI", "shareholder", "share buyback", p("share_buyback"))],
+        "loan": [("bank・market", "NHI", "短期借入金", p("short_term_borrowings")), ("bank・market", "NHI", "長期借入金", p("long_term_borrowings")),
+                 ("bank・market", "NHI", "社債", p("bonds") + p("bonds_due_within_1y")), ("NHI", "NSC", "loan", nsc_l), ("NHI", "NAM", "loan", nam_l),
+                 ("NHI", "other affiliates", "loan", p("short_term_loans_made") + p("long_term_loans_to_affiliates") - nsc_l - nam_l)],
+    }
+
+
+def box(ax, x, y, w, h, t, sub="", main=False):
+    ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle="round,pad=0,rounding_size=.12", fc="#DAD8F5" if main else "#EEF1F4", ec=INK, lw=.9, zorder=3))
+    ax.text(x, y + (.36 if sub else 0), t, ha="center", va="center", fontsize=14, weight="bold", color=INK, zorder=4)
+    if sub:
+        ax.text(x, y - .3, sub, ha="center", va="center", fontsize=11.5, color=INK, zorder=4, linespacing=1.35)
+
+
+def arrow(ax, a, b, v, full, color):
+    lw = 1 + 9 * v / full
+    ax.add_patch(FancyArrowPatch(a, b, arrowstyle="-|>", mutation_scale=9 + 1.3 * lw, lw=lw, color=color, shrinkA=0, shrinkB=0, zorder=2))
+
+
+def new_fig(hs, y, title):
+    fig, axs = plt.subplots(len(hs), 1, figsize=(10, 10 * sum(hs) / 12 + .6), height_ratios=hs)
+    for ax, h in zip(axs, hs):
+        ax.axis("off"); ax.set_xlim(0, 12); ax.set_ylim(0, h)
+    H = fig.get_figheight()
+    fig.subplots_adjust(left=.02, right=.98, top=1 - .55 / H, bottom=.05 / H, hspace=0)
+    fig.text(.5, 1 - .3 / H, f"{title}  {y}（{int(y[2:])}年3月期、JPY bn）", ha="center", va="center", fontsize=16, weight="bold", color=INK)
+    return fig, axs
+
+
+def save(fig, name):
+    fig.savefig(ROOT / f"figures/{name}.png", dpi=120, facecolor="white")
+    fig.savefig(ROOT / f"figures/{name}.svg", facecolor="white", metadata={"Date": None})
+    plt.close(fig)
+
+
+def draw_income(y, inc):
+    S = .56
+    hs = [max(len(i), len(o)) * S + 1.0 for i, o, _ in inc.values()]
+    fig, axs = new_fig(hs, y, "Income：revenue − cost = net income")
+    for ax, h, (name, (ins, outs, ni)) in zip(axs, hs, inc.items()):
+        n = max(len(ins), len(outs)); mid = (h - .45) / 2
+        full = max(e[2] for e in ins + outs)
+        a, b = sum(e[2] for e in ins), sum(e[2] for e in outs)
+        box(ax, 6, mid, 2.3, n * S, name, f"in {a:,.1f} − out {b:,.1f}\nnet income {ni:,.1f}", True)
+        for side, es in ((0, ins), (1, outs)):
+            step = n * S / len(es)
+            for k, (who, what, v, t) in enumerate(es):
+                yy = mid + n * S / 2 - (k + .5) * step
+                w = "" if who == "-" else f"（{who}）"
+                if side == 0:
+                    arrow(ax, (3.95, yy), (4.8, yy), v, full, COL[t]); ax.text(3.8, yy, f"{what}{w}  {v:,.1f}", ha="right", va="center", fontsize=10, color=INK)
+                else:
+                    arrow(ax, (7.2, yy), (8.05, yy), v, full, COL[t]); ax.text(8.2, yy, f"{what}{w}  {v:,.1f}", ha="left", va="center", fontsize=10, color=INK)
+    save(fig, f"income_{y}")
+
+
+def draw_capital(y, cap):
+    fig, (A, B) = new_fig([5.9, 5.9], y, "Dividendとloan")
+    f = {k: {(a, b, l): v for a, b, l, v in es} for k, es in cap.items()}
+    t = lambda ax, s: ax.text(.1, 5.55, s, fontsize=12.5, weight="bold", color=INK, va="center")
+    def nodes(ax, top):
+        box(ax, 6, 4.75, 2.6, .75, top); box(ax, 6, 2.75, 2.6, .85, "NHI単体", main=True)
+        for x, n in ((2.2, "NSC"), (6, "NAM"), (9.8, "other affiliates")):
+            box(ax, x, .55, 2.6, .8, n)
+    def e(ax, key, a, b, lab, ha, full, col, name=None):
+        v = f["dividend" if ax is A else "loan"][key]
+        if v:
+            arrow(ax, a, b, v, full, col); ax.text(*lab, f"{name or key[2]} {v:,.1f}", ha=ha, va="center", fontsize=10.5, color=INK)
+        else:
+            ax.text(*lab, f"{name or key[2]} 0", ha=ha, va="center", fontsize=10.5, color=INK)
+    t(A, "Dividendとshare buyback（1年のflow）"); nodes(A, "shareholder"); c = COL["div"]
+    e(A, ("NHI", "shareholder", "dividend"), (5.5, 3.25), (5.5, 4.3), (5.25, 3.75), "right", 220, c)
+    e(A, ("NHI", "shareholder", "share buyback"), (6.5, 3.25), (6.5, 4.3), (6.75, 3.75), "left", 220, c)
+    e(A, ("NSC", "NHI", "dividend"), (2.7, 1.02), (4.62, 2.4), (3.2, 1.95), "right", 220, c)
+    e(A, ("NAM", "NHI", "dividend"), (6, 1.02), (6, 2.25), (6.2, 1.62), "left", 220, c)
+    e(A, ("other affiliates", "NHI", "dividend"), (9.3, 1.02), (7.38, 2.4), (8.8, 1.95), "left", 220, c)
+    t(B, "Loan（期末残高。arrowはlendしたmoneyの方向）"); nodes(B, "bank・market"); c = COL["loan"]; F = 8000
+    e(B, ("bank・market", "NHI", "短期借入金"), (5.1, 4.3), (5.1, 3.25), (4.85, 3.75), "right", F, c)
+    e(B, ("bank・market", "NHI", "長期借入金"), (6, 4.3), (6, 3.25), (7.15, 3.95), "left", F, c)
+    e(B, ("bank・market", "NHI", "社債"), (6.9, 4.3), (6.9, 3.25), (7.15, 3.55), "left", F, c)
+    e(B, ("NHI", "NSC", "loan"), (4.62, 2.4), (2.7, 1.02), (3.2, 1.95), "right", F, c)
+    e(B, ("NHI", "NAM", "loan"), (6, 2.25), (6, 1.02), (6.2, 1.62), "left", F, c)
+    e(B, ("NHI", "other affiliates", "loan"), (7.38, 2.4), (9.3, 1.02), (8.8, 1.95), "left", F, c)
+    save(fig, f"dividend_loan_{y}")
 
 
 def check():
+    c = lambda e, *i: sum(D[e, k][y] for k in i)
     for y in YEARS:
-        p = lambda i: g("NHI_parent", i, y)
-        parts = ("asset_usage_fee", "rent_income", "trademark_fee", "dividend_from_affiliates", "loan_interest_from_affiliates", "other_revenue")
-        assert abs(sum(p(i) for i in parts) - p("operating_revenue")) < .01, y
-        assert abs(p("ordinary_profit") + p("extraordinary_gain") - p("extraordinary_loss") - p("income_tax") - p("net_income")) < .01, y
-        fl = flows(y)
-        assert all(f[4] >= 0 for f in fl), y
-        # revenue − cost が各社のnet incomeとmatchするか
-        net = lambda e, P: sum(f[4] for f in fl if f[0] == P and f[2] == e) - sum(f[4] for f in fl if f[0] == P and f[1] == e)
-        assert abs(net("NHI group", "A") - g("NHI_consolidated", "net_income", y)) < .01, y
-        assert abs(net("NHI", "B") + p("dividend_from_affiliates") - p("net_income")) < .01, y
-        assert abs(net("NSC", "B") - g("NSC", "net_income", y)) < .01, y
-        assert abs(net("NAM", "B") - g("NAM", "net_income", y)) < .01, y
-    for a, b in zip(YEARS, YEARS[1:]):  # net assets の roll-forward（差は有価証券評価差額など）
+        assert abs(c("NHI_consolidated", "commissions", "investment_banking_fees", "asset_management_fees", "trading", "private_equity_debt", "investment_equity_securities", "other_revenue", "net_interest") - c("NHI_consolidated", "net_revenue")) < .005
+        assert abs(c("NHI_parent", "personnel", "occupancy", "office_it", "depreciation", "taxes_and_dues", "other_expense", "interest_expense") - c("NHI_parent", "operating_expense")) < .01
+        assert abs(c("NAM", "operating_profit", "operating_cost_total", "sga_total") - c("NAM", "revenue")) < .005
+    for a, y in zip(YEARS, YEARS[1:]):  # net assets のroll-forward（差は有価証券評価差額、mergerなど）
         for e in ("NSC", "NAM"):
-            if g(e, "net_assets", a):
-                d = g(e, "net_assets", a) + g(e, "net_income", b) - g(e, "dividend_paid", b) - g(e, "net_assets", b)
-                print(f"roll-forward {e} {b}: diff {d:+.3f} bn")
-                assert abs(d) < 5
-
-
-INK, REV, COST, INNER, DIV, BOX = "#26313d", "#2F6DB5", "#C4552D", "#6b7680", "#1D8A68", "#EEF1F4"
-
-
-def node(ax, x, y, t, w=2.0, h=1.5, fc=BOX):
-    ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle="round,pad=0,rounding_size=.12", fc=fc, ec=INK, lw=.9, zorder=3))
-    ax.text(x, y, t, ha="center", va="center", fontsize=13, weight="bold", color=INK, zorder=4)
-
-
-def edge(ax, a, b, v, label, lab, color, full, ha="center"):
-    lw = 1 + 9 * v / full
-    ax.add_patch(FancyArrowPatch(a, b, arrowstyle="-|>", mutation_scale=11 + 1.5 * lw, lw=lw, color=color, shrinkA=0, shrinkB=0, zorder=2))
-    ax.text(*lab, f"{label} {v:,.1f}", ha=ha, va="center", fontsize=10.5, color=INK, zorder=5)
-
-
-def draw(y):
-    f = {(p, a, b, l): v for p, a, b, l, v, _ in flows(y)}
-    H = (2.6, 6.2, 5.6)
-    fig, axs = plt.subplots(3, 1, figsize=(10, 12.6), height_ratios=H)
-    for ax, h in zip(axs, H):
-        ax.axis("off"); ax.set_aspect("equal"); ax.set_xlim(0, 12); ax.set_ylim(0, h)
-    fig.suptitle(f"NHI money flow  {y}（{int(y[2:])}年3月期、JPY bn）", fontsize=16, weight="bold", color=INK, y=.985)
-    title = lambda ax, h, t: ax.text(.1, h - .25, t, fontsize=12.5, weight="bold", color=INK, va="center")
-    A, B, C = axs
-    title(A, H[0], "A. 連結：revenueとcost")
-    e = lambda *k: f[("A",) + k]
-    node(A, 6, 1.1, "NHI group", w=2.4, h=1.2, fc="#DAD8F5")
-    edge(A, (1.2, 1.1), (4.7, 1.1), e("Outside", "NHI group", "revenue"), "revenue", (2.9, 1.6), REV, 2200)
-    edge(A, (7.25, 1.1), (10.8, 1.1), e("NHI group", "Outside", "cost"), "cost", (9.0, 1.6), COST, 2200)
-
-    title(B, H[1], "B. 各company：revenueとcost（dividendはCにseparate）")
-    e = lambda *k: f[("B",) + k]
-    F = 850
-    node(B, 6, 4.5, "NHI単体", w=2.4, fc="#DAD8F5"); node(B, 4.0, 1.4, "NSC"); node(B, 8.0, 1.4, "NAM")
-    edge(B, (1.2, 4.85), (4.75, 4.85), e("Affiliates", "NHI", "revenue（interest・usage fee）"), "groupからのrevenue", (2.9, 5.3), INNER, F)
-    edge(B, (1.2, 4.1), (4.75, 4.1), e("Outside", "NHI", "revenue（asset saleなど）"), "asset saleなど", (2.9, 3.75), REV, F)
-    edge(B, (7.25, 4.5), (10.8, 4.5), e("NHI", "Outside", "cost"), "cost", (9.0, 4.95), COST, F)
-    edge(B, (.3, 1.8), (2.95, 1.8), e("Outside", "NSC", "revenue"), "revenue", (1.55, 2.3), REV, F)
-    edge(B, (2.95, 1.0), (.3, 1.0), e("NSC", "Outside", "cost"), "cost", (1.65, .5), COST, F)
-    edge(B, (11.7, 1.8), (9.05, 1.8), e("Outside", "NAM", "revenue"), "revenue", (10.4, 2.3), REV, F)
-    edge(B, (9.05, 1.0), (11.7, 1.0), e("NAM", "Outside", "cost"), "cost", (10.4, .5), COST, F)
-    edge(B, (6.95, 1.4), (5.05, 1.4), e("NAM", "NSC", "sales fee"), "sales fee", (6.0, 1.8), INNER, F)
-
-    title(C, H[2], "C. Dividendとshare buyback（revenueとcostのoutside）")
-    e = lambda *k: f[("C",) + k]
-    F = 220
-    node(C, 6, 4.4, "Shareholders", w=2.6, h=.7); node(C, 6, 2.55, "NHI単体", w=2.6, h=.8, fc="#DAD8F5")
-    node(C, 2.2, .55, "NSC", h=.8); node(C, 6, .55, "NAM", h=.8); node(C, 9.8, .55, "Other affiliates", w=2.6, h=.8)
-    edge(C, (5.5, 3.0), (5.5, 3.98), e("NHI", "Shareholders", "dividend"), "dividend", (5.25, 3.45), DIV, F, "right")
-    edge(C, (6.5, 3.0), (6.5, 3.98), e("NHI", "Shareholders", "share buyback"), "share buyback", (6.75, 3.45), DIV, F, "left")
-    edge(C, (2.6, 1.0), (4.65, 2.3), e("NSC", "NHI", "dividend"), "dividend", (3.2, 1.85), DIV, F, "right")
-    edge(C, (6, 1.0), (6, 2.1), e("NAM", "NHI", "dividend"), "dividend", (6.2, 1.5), DIV, F, "left")
-    edge(C, (9.4, 1.0), (7.35, 2.3), e("Other affiliates", "NHI", "dividend"), "dividend", (8.8, 1.85), DIV, F, "left")
-    fig.subplots_adjust(left=.02, right=.98, top=.955, bottom=.01, hspace=.03)
-    fig.savefig(ROOT / f"figures/flow_{y}.png", dpi=130, facecolor="white")
-    fig.savefig(ROOT / f"figures/flow_{y}.svg", facecolor="white", metadata={"Date": None})
-    plt.close(fig)
+            d = D[e, "net_assets"][a] + c(e, "net_income") - c(e, "dividend_paid") - c(e, "net_assets")
+            assert abs(d) < 5, (e, y, d)
+            print(f"roll-forward {e} {y}: {d:+.3f} bn")
 
 
 def table(rows):
     out = ["| JPY bn | " + " | ".join(y[2:] + "/3" for y in YEARS) + " |", "|---|" + "---:|" * 5]
-    for n, vals in rows:
-        out.append(f"| {n} | " + " | ".join("n/a" if v is None else f"{v:,.1f}" for v in vals) + " |")
-    return "\n".join(out)
+    return "\n".join(out + [f"| {n} | " + " | ".join("n/a" if v is None else f"{v:,.1f}" for v in vs) + " |" for n, vs in rows])
 
 
 def main():
     check()
-    fl = {y: flows(y) for y in YEARS}
+    for f in (ROOT / "figures").glob("*"):
+        f.unlink()
     with open(ROOT / "data/edges.csv", "w", newline="", encoding="utf-8") as fh:
-        w = csv.writer(fh, lineterminator="\n"); w.writerow(["year", "panel", "from", "to", "flow", "JPY_bn", "type"])
+        w = csv.writer(fh, lineterminator="\n"); w.writerow(["year", "graph", "from", "to", "flow", "JPY_bn"])
         for y in YEARS:
-            for p, a, b, l, v, k in fl[y]:
-                w.writerow([y, p, a, b, l, f"{v:.3f}", k])
-    for y in YEARS:
-        draw(y)
-    T = {"EDGES": table([(f"{p}. {a} → {b}：{l}", [fl[y][n][4] for y in YEARS]) for n, (p, a, b, l, _, _) in enumerate(fl["FY2022"])])}
-    names = {"NHI_consolidated": "CONS", "NHI_parent": "PARENT", "NSC": "NSC", "NAM": "NAM"}
-    for e, tag in names.items():
-        T[tag] = table([(i.replace("_", " "), [D[e, i][y] for y in YEARS]) for (x, i) in D if x == e])
+            inc, cap = income(y), capital(y)
+            for k, (i, o, _) in inc.items():
+                w.writerows([y, "income:" + k, a, k, l, f"{v:.3f}"] for a, l, v, _ in i)
+                w.writerows([y, "income:" + k, k, b, l, f"{v:.3f}"] for b, l, v, _ in o)
+            for k, es in cap.items():
+                w.writerows([y, k, a, b, l, f"{v:.3f}"] for a, b, l, v in es)
+            draw_income(y, inc); draw_capital(y, cap)
     s = (ROOT / "README.md").read_text(encoding="utf-8")
-    for k, v in T.items():
-        a, b = f"<!-- {k} -->", f"<!-- /{k} -->"
-        if a in s:
-            s = s[: s.index(a) + len(a)] + "\n" + v + "\n" + s[s.index(b):]
+    for e, tag in {"NHI_consolidated": "CONS", "NHI_parent": "PARENT", "NSC": "NSC", "NAM": "NAM"}.items():
+        a, b = f"<!-- {tag} -->", f"<!-- /{tag} -->"
+        v = table([(i.replace("_", " "), [D[e, i][y] for y in YEARS]) for (x, i) in D if x == e])
+        s = s[: s.index(a) + len(a)] + "\n" + v + "\n" + s[s.index(b):]
     (ROOT / "README.md").write_text(s, encoding="utf-8")
 
 

@@ -1,76 +1,352 @@
-year,panel,from,to,flow,JPY_bn,type
-FY2022,A,Outside,NHI group,revenue,1363.890,reported
-FY2022,A,NHI group,Outside,cost,1220.894,derived
-FY2022,B,Affiliates,NHI,revenue（interest・usage fee）,227.969,derived
-FY2022,B,Outside,NHI,revenue（asset saleなど）,116.607,derived
-FY2022,B,NHI,Outside,cost,295.625,derived
-FY2022,B,Outside,NSC,revenue,485.171,derived
-FY2022,B,NSC,Outside,cost,446.748,derived
-FY2022,B,Outside,NAM,revenue,133.935,reported
-FY2022,B,NAM,NSC,sales fee,29.119,reported
-FY2022,B,NAM,Outside,cost,79.912,derived
-FY2022,C,NSC,NHI,dividend,85.000,reported
-FY2022,C,NAM,NHI,dividend,26.268,reported
-FY2022,C,Other affiliates,NHI,dividend,16.250,derived
-FY2022,C,NHI,Shareholders,dividend,70.714,reported
-FY2022,C,NHI,Shareholders,share buyback,39.650,reported
-FY2023,A,Outside,NHI group,revenue,1335.577,reported
-FY2023,A,NHI group,Outside,cost,1242.791,derived
-FY2023,B,Affiliates,NHI,revenue（interest・usage fee）,321.670,derived
-FY2023,B,Outside,NHI,revenue（asset saleなど）,90.510,derived
-FY2023,B,NHI,Outside,cost,388.568,derived
-FY2023,B,Outside,NSC,revenue,461.597,derived
-FY2023,B,NSC,Outside,cost,455.220,derived
-FY2023,B,Outside,NAM,revenue,132.021,reported
-FY2023,B,NAM,NSC,sales fee,27.180,reported
-FY2023,B,NAM,Outside,cost,78.777,derived
-FY2023,C,NSC,NHI,dividend,67.472,reported
-FY2023,C,NAM,NHI,dividend,24.877,reported
-FY2023,C,Other affiliates,NHI,dividend,58.302,derived
-FY2023,C,NHI,Shareholders,dividend,57.262,reported
-FY2023,C,NHI,Shareholders,share buyback,24.728,reported
-FY2024,A,Outside,NHI group,revenue,1562.000,reported
-FY2024,A,NHI group,Outside,cost,1396.137,derived
-FY2024,B,Affiliates,NHI,revenue（interest・usage fee）,448.754,derived
-FY2024,B,Outside,NHI,revenue（asset saleなど）,26.913,derived
-FY2024,B,NHI,Outside,cost,493.690,derived
-FY2024,B,Outside,NSC,revenue,598.346,derived
-FY2024,B,NSC,Outside,cost,524.312,derived
-FY2024,B,Outside,NAM,revenue,146.202,reported
-FY2024,B,NAM,NSC,sales fee,30.272,reported
-FY2024,B,NAM,Outside,cost,87.747,derived
-FY2024,C,NSC,NHI,dividend,83.555,reported
-FY2024,C,NAM,NHI,dividend,55.782,reported
-FY2024,C,Other affiliates,NHI,dividend,19.235,derived
-FY2024,C,NHI,Shareholders,dividend,60.164,reported
-FY2024,C,NHI,Shareholders,share buyback,61.029,reported
-FY2025,A,Outside,NHI group,revenue,1892.485,reported
-FY2025,A,NHI group,Outside,cost,1551.749,derived
-FY2025,B,Affiliates,NHI,revenue（interest・usage fee）,490.247,derived
-FY2025,B,Outside,NHI,revenue（asset saleなど）,15.309,derived
-FY2025,B,NHI,Outside,cost,548.276,derived
-FY2025,B,Outside,NSC,revenue,683.505,derived
-FY2025,B,NSC,Outside,cost,577.314,derived
-FY2025,B,Outside,NAM,revenue,179.770,reported
-FY2025,B,NAM,NSC,sales fee,40.328,reported
-FY2025,B,NAM,Outside,cost,101.337,derived
-FY2025,C,NSC,NHI,dividend,104.290,reported
-FY2025,C,NAM,NHI,dividend,28.174,reported
-FY2025,C,Other affiliates,NHI,dividend,42.932,derived
-FY2025,C,NHI,Shareholders,dividend,112.541,reported
-FY2025,C,NHI,Shareholders,share buyback,59.006,reported
-FY2026,A,Outside,NHI group,revenue,2167.713,reported
-FY2026,A,NHI group,Outside,cost,1805.584,derived
-FY2026,B,Affiliates,NHI,revenue（interest・usage fee）,504.847,derived
-FY2026,B,Outside,NHI,revenue（asset saleなど）,5.398,derived
-FY2026,B,NHI,Outside,cost,576.925,derived
-FY2026,B,Outside,NSC,revenue,757.518,derived
-FY2026,B,NSC,Outside,cost,643.304,derived
-FY2026,B,Outside,NAM,revenue,206.660,reported
-FY2026,B,NAM,NSC,sales fee,48.195,reported
-FY2026,B,NAM,Outside,cost,113.048,derived
-FY2026,C,NSC,NHI,dividend,121.511,derived
-FY2026,C,NAM,NHI,dividend,38.115,reported
-FY2026,C,Other affiliates,NHI,dividend,40.018,derived
-FY2026,C,NHI,Shareholders,dividend,179.742,reported
-FY2026,C,NHI,Shareholders,share buyback,101.499,reported
+year,graph,from,to,flow,JPY_bn
+FY2022,income:NHI連結,client,NHI連結,委託・投信募集手数料,332.344
+FY2022,income:NHI連結,client,NHI連結,投資銀行手数料,149.603
+FY2022,income:NHI連結,client,NHI連結,asset management手数料,269.985
+FY2022,income:NHI連結,market,NHI連結,trading,368.799
+FY2022,income:NHI連結,market,NHI連結,interest（net）,54.113
+FY2022,income:NHI連結,market,NHI連結,投資損益（PE・株式）,36.214
+FY2022,income:NHI連結,other,NHI連結,その他のrevenue,152.832
+FY2022,income:NHI連結,NHI連結,employee,人件費,529.506
+FY2022,income:NHI連結,NHI連結,broker,支払手数料,105.204
+FY2022,income:NHI連結,NHI連結,vendor,IT・通信,184.319
+FY2022,income:NHI連結,NHI連結,landlord,不動産,69.742
+FY2022,income:NHI連結,NHI連結,vendor,事業促進,15.641
+FY2022,income:NHI連結,NHI連結,other,その他のcost,232.855
+FY2022,income:NHI連結,NHI連結,government,tax,80.090
+FY2022,income:NHI連結,NHI連結,NCI,非支配持分,3.537
+FY2022,income:NHI単体,NSC,NHI単体,dividend,85.000
+FY2022,income:NHI単体,NAM,NHI単体,dividend,26.268
+FY2022,income:NHI単体,other affiliates,NHI単体,dividend,16.250
+FY2022,income:NHI単体,NSC,NHI単体,loan interest,6.753
+FY2022,income:NHI単体,other affiliates,NHI単体,loan interest,45.991
+FY2022,income:NHI単体,NSC,NHI単体,system利用料,91.361
+FY2022,income:NHI単体,other affiliates,NHI単体,system利用料,10.926
+FY2022,income:NHI単体,affiliates,NHI単体,商標使用料,38.478
+FY2022,income:NHI単体,affiliates,NHI単体,rent・その他,34.461
+FY2022,income:NHI単体,market,NHI単体,asset saleなど,116.607
+FY2022,income:NHI単体,NHI単体,lender,interest,51.408
+FY2022,income:NHI単体,NHI単体,employee,人件費,48.293
+FY2022,income:NHI単体,NHI単体,vendor,事務・IT,66.673
+FY2022,income:NHI単体,NHI単体,landlord,不動産,38.850
+FY2022,income:NHI単体,NHI単体,-,減価償却,31.079
+FY2022,income:NHI単体,NHI単体,other,その他のcost,11.485
+FY2022,income:NHI単体,NHI単体,-,特別損失,13.373
+FY2022,income:NHI単体,NHI単体,government,tax,34.464
+FY2022,income:NSC,NAM,NSC,sales fee,29.119
+FY2022,income:NSC,client,NSC,その他の受入手数料,351.879
+FY2022,income:NSC,market,NSC,trading,128.101
+FY2022,income:NSC,market,NSC,interest（net、NHI以外）,11.945
+FY2022,income:NSC,-,NSC,営業外・特別損益,4.137
+FY2022,income:NSC,NSC,NHI,loan interest,6.753
+FY2022,income:NSC,NSC,NHI,system利用料,91.361
+FY2022,income:NSC,NSC,employee,人件費,173.231
+FY2022,income:NSC,NSC,vendor,取引関係費,94.809
+FY2022,income:NSC,NSC,vendor,事務費（NHI以外）,36.607
+FY2022,income:NSC,NSC,landlord,不動産,33.926
+FY2022,income:NSC,NSC,other,その他のcost,9.696
+FY2022,income:NSC,NSC,government,tax,11.255
+FY2022,income:NAM,client,NAM,投信のfee（委託者報酬）,115.733
+FY2022,income:NAM,client,NAM,advisory fee（運用受託報酬）,18.201
+FY2022,income:NAM,NAMのsubsidiary,NAM,dividend,3.530
+FY2022,income:NAM,other,NAM,営業外・特別損益,0.049
+FY2022,income:NAM,NAM,NSC,sales fee,29.119
+FY2022,income:NAM,NAM,他のdistributor,sales fee,9.968
+FY2022,income:NAM,NAM,他のmanagerなど,調査・運用委託費,26.650
+FY2022,income:NAM,NAM,vendor,その他の営業費用,5.284
+FY2022,income:NAM,NAM,employee,人件費,13.245
+FY2022,income:NAM,NAM,other,その他の一般管理費,16.311
+FY2022,income:NAM,NAM,market,金銭の信託のloss,1.387
+FY2022,income:NAM,NAM,government,tax,10.645
+FY2022,dividend,NSC,NHI,dividend,85.000
+FY2022,dividend,NAM,NHI,dividend,26.268
+FY2022,dividend,other affiliates,NHI,dividend,16.250
+FY2022,dividend,NHI,shareholder,dividend,70.714
+FY2022,dividend,NHI,shareholder,share buyback,39.650
+FY2022,loan,bank・market,NHI,短期借入金,2057.902
+FY2022,loan,bank・market,NHI,長期借入金,1896.312
+FY2022,loan,bank・market,NHI,社債,2143.394
+FY2022,loan,NHI,NSC,loan,574.000
+FY2022,loan,NHI,NAM,loan,0.000
+FY2022,loan,NHI,other affiliates,loan,5135.568
+FY2023,income:NHI連結,client,NHI連結,委託・投信募集手数料,279.857
+FY2023,income:NHI連結,client,NHI連結,投資銀行手数料,113.208
+FY2023,income:NHI連結,client,NHI連結,asset management手数料,271.684
+FY2023,income:NHI連結,market,NHI連結,trading,563.269
+FY2023,income:NHI連結,market,NHI連結,投資損益（PE・株式）,13.078
+FY2023,income:NHI連結,other,NHI連結,その他のrevenue,130.940
+FY2023,income:NHI連結,NCI,NHI連結,非支配持分,1.110
+FY2023,income:NHI連結,NHI連結,employee,人件費,605.787
+FY2023,income:NHI連結,NHI連結,broker,支払手数料,119.237
+FY2023,income:NHI連結,NHI連結,vendor,IT・通信,209.537
+FY2023,income:NHI連結,NHI連結,landlord,不動産,66.857
+FY2023,income:NHI連結,NHI連結,vendor,事業促進,22.636
+FY2023,income:NHI連結,NHI連結,other,その他のcost,162.049
+FY2023,income:NHI連結,NHI連結,government,tax,57.798
+FY2023,income:NHI連結,NHI連結,market,interest（net）,36.459
+FY2023,income:NHI単体,NSC,NHI単体,dividend,67.472
+FY2023,income:NHI単体,NAM,NHI単体,dividend,24.877
+FY2023,income:NHI単体,other affiliates,NHI単体,dividend,58.302
+FY2023,income:NHI単体,NSC,NHI単体,loan interest,6.810
+FY2023,income:NHI単体,other affiliates,NHI単体,loan interest,127.936
+FY2023,income:NHI単体,NSC,NHI単体,system利用料,97.728
+FY2023,income:NHI単体,other affiliates,NHI単体,system利用料,10.951
+FY2023,income:NHI単体,affiliates,NHI単体,商標使用料,34.185
+FY2023,income:NHI単体,affiliates,NHI単体,rent・その他,44.060
+FY2023,income:NHI単体,market,NHI単体,asset saleなど,90.510
+FY2023,income:NHI単体,NHI単体,lender,interest,148.853
+FY2023,income:NHI単体,NHI単体,employee,人件費,53.739
+FY2023,income:NHI単体,NHI単体,vendor,事務・IT,74.517
+FY2023,income:NHI単体,NHI単体,landlord,不動産,40.864
+FY2023,income:NHI単体,NHI単体,-,減価償却,30.005
+FY2023,income:NHI単体,NHI単体,other,その他のcost,10.772
+FY2023,income:NHI単体,NHI単体,-,特別損失,8.348
+FY2023,income:NHI単体,NHI単体,government,tax,21.470
+FY2023,income:NSC,NAM,NSC,sales fee,27.180
+FY2023,income:NSC,client,NSC,その他の受入手数料,314.777
+FY2023,income:NSC,market,NSC,trading,153.333
+FY2023,income:NSC,market,NSC,interest（net、NHI以外）,0.297
+FY2023,income:NSC,-,NSC,営業外・特別損益,4.526
+FY2023,income:NSC,NSC,NHI,loan interest,6.810
+FY2023,income:NSC,NSC,NHI,system利用料,97.728
+FY2023,income:NSC,NSC,employee,人件費,164.973
+FY2023,income:NSC,NSC,vendor,取引関係費,95.413
+FY2023,income:NSC,NSC,vendor,事務費（NHI以外）,39.794
+FY2023,income:NSC,NSC,landlord,不動産,32.865
+FY2023,income:NSC,NSC,other,その他のcost,13.653
+FY2023,income:NSC,NSC,government,tax,15.318
+FY2023,income:NAM,client,NAM,投信のfee（委託者報酬）,113.491
+FY2023,income:NAM,client,NAM,advisory fee（運用受託報酬）,18.529
+FY2023,income:NAM,NAMのsubsidiary,NAM,dividend,7.645
+FY2023,income:NAM,other,NAM,営業外・特別損益,0.702
+FY2023,income:NAM,NAM,NSC,sales fee,27.180
+FY2023,income:NAM,NAM,他のdistributor,sales fee,11.504
+FY2023,income:NAM,NAM,他のmanagerなど,調査・運用委託費,29.050
+FY2023,income:NAM,NAM,vendor,その他の営業費用,5.853
+FY2023,income:NAM,NAM,employee,人件費,12.145
+FY2023,income:NAM,NAM,other,その他の一般管理費,17.524
+FY2023,income:NAM,NAM,market,金銭の信託のloss,1.736
+FY2023,income:NAM,NAM,government,tax,9.310
+FY2023,dividend,NSC,NHI,dividend,67.472
+FY2023,dividend,NAM,NHI,dividend,24.877
+FY2023,dividend,other affiliates,NHI,dividend,58.302
+FY2023,dividend,NHI,shareholder,dividend,57.262
+FY2023,dividend,NHI,shareholder,share buyback,24.728
+FY2023,loan,bank・market,NHI,短期借入金,1809.104
+FY2023,loan,bank・market,NHI,長期借入金,1936.894
+FY2023,loan,bank・market,NHI,社債,2805.500
+FY2023,loan,NHI,NSC,loan,485.900
+FY2023,loan,NHI,NAM,loan,0.000
+FY2023,loan,NHI,other affiliates,loan,5621.426
+FY2024,income:NHI連結,client,NHI連結,委託・投信募集手数料,364.095
+FY2024,income:NHI連結,client,NHI連結,投資銀行手数料,173.265
+FY2024,income:NHI連結,client,NHI連結,asset management手数料,310.154
+FY2024,income:NHI連結,market,NHI連結,trading,491.611
+FY2024,income:NHI連結,market,NHI連結,interest（net）,25.562
+FY2024,income:NHI連結,market,NHI連結,投資損益（PE・株式）,21.489
+FY2024,income:NHI連結,other,NHI連結,その他のrevenue,175.824
+FY2024,income:NHI連結,NHI連結,employee,人件費,673.523
+FY2024,income:NHI連結,NHI連結,broker,支払手数料,137.328
+FY2024,income:NHI連結,NHI連結,vendor,IT・通信,217.126
+FY2024,income:NHI連結,NHI連結,landlord,不動産,68.698
+FY2024,income:NHI連結,NHI連結,vendor,事業促進,24.236
+FY2024,income:NHI連結,NHI連結,other,その他のcost,167.239
+FY2024,income:NHI連結,NHI連結,government,tax,96.630
+FY2024,income:NHI連結,NHI連結,NCI,非支配持分,11.357
+FY2024,income:NHI単体,NSC,NHI単体,dividend,33.555
+FY2024,income:NHI単体,NAM,NHI単体,dividend,55.782
+FY2024,income:NHI単体,other affiliates,NHI単体,dividend,19.235
+FY2024,income:NHI単体,NSC,NHI単体,loan interest,6.888
+FY2024,income:NHI単体,NAM,NHI単体,loan interest,0.123
+FY2024,income:NHI単体,other affiliates,NHI単体,loan interest,232.671
+FY2024,income:NHI単体,NSC,NHI単体,system利用料,97.954
+FY2024,income:NHI単体,other affiliates,NHI単体,system利用料,12.902
+FY2024,income:NHI単体,affiliates,NHI単体,商標使用料,45.920
+FY2024,income:NHI単体,affiliates,NHI単体,rent・その他,52.296
+FY2024,income:NHI単体,market,NHI単体,asset saleなど,26.913
+FY2024,income:NHI単体,NHI単体,lender,interest,267.527
+FY2024,income:NHI単体,NHI単体,employee,人件費,54.630
+FY2024,income:NHI単体,NHI単体,vendor,事務・IT,77.140
+FY2024,income:NHI単体,NHI単体,landlord,不動産,39.980
+FY2024,income:NHI単体,NHI単体,-,減価償却,29.861
+FY2024,income:NHI単体,NHI単体,other,その他のcost,11.223
+FY2024,income:NHI単体,NHI単体,-,特別損失,5.006
+FY2024,income:NHI単体,NHI単体,government,tax,8.325
+FY2024,income:NSC,NAM,NSC,sales fee,30.272
+FY2024,income:NSC,client,NSC,その他の受入手数料,428.918
+FY2024,income:NSC,market,NSC,trading,179.137
+FY2024,income:NSC,-,NSC,営業外・特別損益,1.583
+FY2024,income:NSC,NSC,NHI,loan interest,6.888
+FY2024,income:NSC,NSC,NHI,system利用料,97.954
+FY2024,income:NSC,NSC,employee,人件費,183.078
+FY2024,income:NSC,NSC,vendor,取引関係費,118.823
+FY2024,income:NSC,NSC,vendor,事務費（NHI以外）,37.894
+FY2024,income:NSC,NSC,landlord,不動産,31.420
+FY2024,income:NSC,NSC,other,その他のcost,10.549
+FY2024,income:NSC,NSC,government,tax,46.178
+FY2024,income:NSC,NSC,market,interest（net、NHI以外）,2.821
+FY2024,income:NAM,client,NAM,投信のfee（委託者報酬）,124.722
+FY2024,income:NAM,client,NAM,advisory fee（運用受託報酬）,21.479
+FY2024,income:NAM,NAMのsubsidiary,NAM,dividend,7.054
+FY2024,income:NAM,other,NAM,営業外・特別損益,0.260
+FY2024,income:NAM,NAM,NSC,sales fee,30.272
+FY2024,income:NAM,NAM,他のdistributor,sales fee,12.986
+FY2024,income:NAM,NAM,他のmanagerなど,調査・運用委託費,33.107
+FY2024,income:NAM,NAM,vendor,その他の営業費用,6.103
+FY2024,income:NAM,NAM,employee,人件費,13.961
+FY2024,income:NAM,NAM,other,その他の一般管理費,17.530
+FY2024,income:NAM,NAM,NHI,loan interest,0.123
+FY2024,income:NAM,NAM,market,金銭の信託のloss,0.782
+FY2024,income:NAM,NAM,government,tax,10.468
+FY2024,dividend,NSC,NHI,dividend,83.555
+FY2024,dividend,NAM,NHI,dividend,55.782
+FY2024,dividend,other affiliates,NHI,dividend,19.235
+FY2024,dividend,NHI,shareholder,dividend,60.164
+FY2024,dividend,NHI,shareholder,share buyback,61.029
+FY2024,loan,bank・market,NHI,短期借入金,2349.226
+FY2024,loan,bank・market,NHI,長期借入金,2017.116
+FY2024,loan,bank・market,NHI,社債,3259.008
+FY2024,loan,NHI,NSC,loan,603.000
+FY2024,loan,NHI,NAM,loan,13.700
+FY2024,loan,NHI,other affiliates,loan,6552.411
+FY2025,income:NHI連結,client,NHI連結,委託・投信募集手数料,407.011
+FY2025,income:NHI連結,client,NHI連結,投資銀行手数料,212.234
+FY2025,income:NHI連結,client,NHI連結,asset management手数料,378.196
+FY2025,income:NHI連結,market,NHI連結,trading,580.099
+FY2025,income:NHI連結,market,NHI連結,interest（net）,83.603
+FY2025,income:NHI連結,market,NHI連結,投資損益（PE・株式）,8.078
+FY2025,income:NHI連結,other,NHI連結,その他のrevenue,223.264
+FY2025,income:NHI連結,NHI連結,employee,人件費,732.390
+FY2025,income:NHI連結,NHI連結,broker,支払手数料,177.452
+FY2025,income:NHI連結,NHI連結,vendor,IT・通信,227.018
+FY2025,income:NHI連結,NHI連結,landlord,不動産,70.166
+FY2025,income:NHI連結,NHI連結,vendor,事業促進,27.055
+FY2025,income:NHI連結,NHI連結,other,その他のcost,186.440
+FY2025,income:NHI連結,NHI連結,government,tax,124.709
+FY2025,income:NHI連結,NHI連結,NCI,非支配持分,6.519
+FY2025,income:NHI単体,NSC,NHI単体,dividend,104.290
+FY2025,income:NHI単体,NAM,NHI単体,dividend,28.174
+FY2025,income:NHI単体,other affiliates,NHI単体,dividend,42.932
+FY2025,income:NHI単体,NSC,NHI単体,loan interest,8.679
+FY2025,income:NHI単体,NAM,NHI単体,loan interest,0.210
+FY2025,income:NHI単体,other affiliates,NHI単体,loan interest,265.929
+FY2025,income:NHI単体,NSC,NHI単体,system利用料,98.431
+FY2025,income:NHI単体,other affiliates,NHI単体,system利用料,12.044
+FY2025,income:NHI単体,affiliates,NHI単体,商標使用料,53.505
+FY2025,income:NHI単体,affiliates,NHI単体,rent・その他,51.450
+FY2025,income:NHI単体,market,NHI単体,asset saleなど,15.309
+FY2025,income:NHI単体,NHI単体,lender,interest,305.994
+FY2025,income:NHI単体,NHI単体,employee,人件費,66.935
+FY2025,income:NHI単体,NHI単体,vendor,事務・IT,85.192
+FY2025,income:NHI単体,NHI単体,landlord,不動産,39.387
+FY2025,income:NHI単体,NHI単体,-,減価償却,29.310
+FY2025,income:NHI単体,NHI単体,other,その他のcost,11.782
+FY2025,income:NHI単体,NHI単体,-,特別損失,4.980
+FY2025,income:NHI単体,NHI単体,government,tax,4.696
+FY2025,income:NSC,NAM,NSC,sales fee,40.328
+FY2025,income:NSC,client,NSC,その他の受入手数料,495.013
+FY2025,income:NSC,market,NSC,trading,201.800
+FY2025,income:NSC,NSC,NHI,loan interest,8.679
+FY2025,income:NSC,NSC,NHI,system利用料,98.431
+FY2025,income:NSC,NSC,employee,人件費,190.502
+FY2025,income:NSC,NSC,vendor,取引関係費,138.810
+FY2025,income:NSC,NSC,vendor,事務費（NHI以外）,36.878
+FY2025,income:NSC,NSC,landlord,不動産,31.165
+FY2025,income:NSC,NSC,other,その他のcost,13.424
+FY2025,income:NSC,NSC,-,営業外・特別損益,7.369
+FY2025,income:NSC,NSC,government,tax,60.735
+FY2025,income:NSC,NSC,market,interest（net、NHI以外）,4.629
+FY2025,income:NAM,client,NAM,投信のfee（委託者報酬）,155.775
+FY2025,income:NAM,client,NAM,advisory fee（運用受託報酬）,23.994
+FY2025,income:NAM,NAMのsubsidiary,NAM,dividend,6.594
+FY2025,income:NAM,other,NAM,営業外・特別損益,2.263
+FY2025,income:NAM,NAM,NSC,sales fee,40.328
+FY2025,income:NAM,NAM,他のdistributor,sales fee,16.595
+FY2025,income:NAM,NAM,他のmanagerなど,調査・運用委託費,38.115
+FY2025,income:NAM,NAM,vendor,その他の営業費用,6.797
+FY2025,income:NAM,NAM,employee,人件費,14.692
+FY2025,income:NAM,NAM,other,その他の一般管理費,18.408
+FY2025,income:NAM,NAM,NHI,loan interest,0.210
+FY2025,income:NAM,NAM,market,金銭の信託のloss,0.396
+FY2025,income:NAM,NAM,government,tax,14.980
+FY2025,dividend,NSC,NHI,dividend,104.290
+FY2025,dividend,NAM,NHI,dividend,28.174
+FY2025,dividend,other affiliates,NHI,dividend,42.932
+FY2025,dividend,NHI,shareholder,dividend,112.541
+FY2025,dividend,NHI,shareholder,share buyback,59.006
+FY2025,loan,bank・market,NHI,短期借入金,2919.110
+FY2025,loan,bank・market,NHI,長期借入金,1935.078
+FY2025,loan,bank・market,NHI,社債,3235.218
+FY2025,loan,NHI,NSC,loan,522.700
+FY2025,loan,NHI,NAM,loan,6.000
+FY2025,loan,NHI,other affiliates,loan,7259.433
+FY2026,income:NHI連結,client,NHI連結,委託・投信募集手数料,455.289
+FY2026,income:NHI連結,client,NHI連結,投資銀行手数料,200.548
+FY2026,income:NHI連結,client,NHI連結,asset management手数料,468.600
+FY2026,income:NHI連結,market,NHI連結,trading,696.894
+FY2026,income:NHI連結,market,NHI連結,interest（net）,78.867
+FY2026,income:NHI連結,market,NHI連結,投資損益（PE・株式）,25.670
+FY2026,income:NHI連結,other,NHI連結,その他のrevenue,241.845
+FY2026,income:NHI連結,NHI連結,employee,人件費,829.502
+FY2026,income:NHI連結,NHI連結,broker,支払手数料,221.857
+FY2026,income:NHI連結,NHI連結,vendor,IT・通信,248.439
+FY2026,income:NHI連結,NHI連結,landlord,不動産,71.523
+FY2026,income:NHI連結,NHI連結,vendor,事業促進,33.679
+FY2026,income:NHI連結,NHI連結,other,その他のcost,222.892
+FY2026,income:NHI連結,NHI連結,government,tax,165.439
+FY2026,income:NHI連結,NHI連結,NCI,非支配持分,12.253
+FY2026,income:NHI単体,NSC,NHI単体,dividend,121.511
+FY2026,income:NHI単体,NAM,NHI単体,dividend,38.115
+FY2026,income:NHI単体,other affiliates,NHI単体,dividend,40.018
+FY2026,income:NHI単体,NSC,NHI単体,loan interest,12.215
+FY2026,income:NHI単体,NAM,NHI単体,loan interest,0.545
+FY2026,income:NHI単体,other affiliates,NHI単体,loan interest,258.043
+FY2026,income:NHI単体,NSC,NHI単体,system利用料,109.742
+FY2026,income:NHI単体,other affiliates,NHI単体,system利用料,14.154
+FY2026,income:NHI単体,affiliates,NHI単体,商標使用料,60.952
+FY2026,income:NHI単体,affiliates,NHI単体,rent・その他,49.197
+FY2026,income:NHI単体,market,NHI単体,asset saleなど,5.398
+FY2026,income:NHI単体,NHI単体,lender,interest,305.089
+FY2026,income:NHI単体,NHI単体,employee,人件費,71.096
+FY2026,income:NHI単体,NHI単体,vendor,事務・IT,87.331
+FY2026,income:NHI単体,NHI単体,landlord,不動産,38.242
+FY2026,income:NHI単体,NHI単体,-,減価償却,30.348
+FY2026,income:NHI単体,NHI単体,other,その他のcost,12.839
+FY2026,income:NHI単体,NHI単体,-,特別損失,25.436
+FY2026,income:NHI単体,NHI単体,government,tax,6.544
+FY2026,income:NSC,NAM,NSC,sales fee,48.195
+FY2026,income:NSC,client,NSC,その他の受入手数料,561.753
+FY2026,income:NSC,market,NSC,trading,205.234
+FY2026,income:NSC,market,NSC,interest（net、NHI以外）,2.746
+FY2026,income:NSC,NSC,NHI,loan interest,12.215
+FY2026,income:NSC,NSC,NHI,system利用料,109.742
+FY2026,income:NSC,NSC,employee,人件費,199.444
+FY2026,income:NSC,NSC,vendor,取引関係費,156.013
+FY2026,income:NSC,NSC,vendor,事務費（NHI以外）,39.168
+FY2026,income:NSC,NSC,landlord,不動産,30.258
+FY2026,income:NSC,NSC,other,その他のcost,28.556
+FY2026,income:NSC,NSC,-,営業外・特別損益,6.808
+FY2026,income:NSC,NSC,government,tax,73.316
+FY2026,income:NAM,client,NAM,投信のfee（委託者報酬）,178.321
+FY2026,income:NAM,client,NAM,advisory fee（運用受託報酬）,28.338
+FY2026,income:NAM,NAMのsubsidiary,NAM,dividend,7.435
+FY2026,income:NAM,other,NAM,営業外・特別損益,0.200
+FY2026,income:NAM,NAM,NSC,sales fee,48.195
+FY2026,income:NAM,NAM,他のdistributor,sales fee,18.895
+FY2026,income:NAM,NAM,他のmanagerなど,調査・運用委託費,40.875
+FY2026,income:NAM,NAM,vendor,その他の営業費用,7.771
+FY2026,income:NAM,NAM,employee,人件費,17.064
+FY2026,income:NAM,NAM,other,その他の一般管理費,20.338
+FY2026,income:NAM,NAM,NHI,loan interest,0.545
+FY2026,income:NAM,NAM,market,金銭の信託のloss,0.448
+FY2026,income:NAM,NAM,government,tax,14.746
+FY2026,dividend,NSC,NHI,dividend,121.511
+FY2026,dividend,NAM,NHI,dividend,38.115
+FY2026,dividend,other affiliates,NHI,dividend,40.018
+FY2026,dividend,NHI,shareholder,dividend,179.742
+FY2026,dividend,NHI,shareholder,share buyback,101.499
+FY2026,loan,bank・market,NHI,短期借入金,3419.997
+FY2026,loan,bank・market,NHI,長期借入金,2037.612
+FY2026,loan,bank・market,NHI,社債,3661.305
+FY2026,loan,NHI,NSC,loan,565.600
+FY2026,loan,NHI,NAM,loan,32.100
+FY2026,loan,NHI,other affiliates,loan,7963.392

@@ -8,61 +8,75 @@
 
 ## Graphの見方
 
-| panel | content |
-|---|---|
-| A | 連結のrevenueとcost |
-| B | NHI単体・NSC・NAMのrevenueとcost |
-| C | dividendとshare buyback。revenueとcostとはseparateして見る |
+各年に2枚あります。
+
+1. **Income**：左がreceiveするmoney、右がpayするmoney（またはcost）です。boxの中のnet incomeは、**in − out** とmatchします（scriptがrun時にcheckします）。カッコの中は相手です。
+2. **Dividendとloan**：payするdividend、share buyback、loanの元本は、net incomeのcalculationに入らないのでseparateしました。
 
 | edge | meaning |
 |---|---|
 | blue | revenue |
-| orange | cost（taxなどもinclude） |
-| gray | group内部のrevenue・cost。連結ではremoveされる |
+| orange | cost |
+| gray | NHI・NSC・NAMなどのgroup内部のfeeとinterest。連結ではremoveされる |
 | green | dividend、share buyback |
+| purple | loanの期末残高（flowではなくstock） |
 
-- 連結・NSC・NAMでは、**net income = enterするedge − exitするedge** です。だからnet incomeはgraphにdrawしていません。
-- NHI単体だけは、panel Cでreceiveするdividendもrevenueなので、**net income = panel Bの差 + 関係会社受取配当金** です。
-- edgeのwidthは、amountがlargeなほどthickです。scaleはpanelごとにdifferentです。
+- **loanとnet income**：元本はnet incomeに入りません。入るのはinterestだけです。
+- **dividendとnet income**：receiveするdividendは単体のnet incomeに入ります。payするdividendは入りません。
+- edgeのwidthは、amountがlargeなほどthickです。incomeのscaleはcompanyごとにdifferentです。
+- 全部のedgeのnumberは [`data/edges.csv`](data/edges.csv) にあります。
 
 ## Graph（年次）
 
 ### FY2026（2026年3月期）
-![FY2026](figures/flow_FY2026.png)
+
+**Income**
+
+![income FY2026](figures/income_FY2026.png)
+
+**Dividendとloan**
+
+![dividend loan FY2026](figures/dividend_loan_FY2026.png)
 
 ### FY2025（2025年3月期）
-![FY2025](figures/flow_FY2025.png)
+
+**Income**
+
+![income FY2025](figures/income_FY2025.png)
+
+**Dividendとloan**
+
+![dividend loan FY2025](figures/dividend_loan_FY2025.png)
 
 ### FY2024（2024年3月期）
-![FY2024](figures/flow_FY2024.png)
+
+**Income**
+
+![income FY2024](figures/income_FY2024.png)
+
+**Dividendとloan**
+
+![dividend loan FY2024](figures/dividend_loan_FY2024.png)
 
 ### FY2023（2023年3月期）
-![FY2023](figures/flow_FY2023.png)
+
+**Income**
+
+![income FY2023](figures/income_FY2023.png)
+
+**Dividendとloan**
+
+![dividend loan FY2023](figures/dividend_loan_FY2023.png)
 
 ### FY2022（2022年3月期）
-![FY2022](figures/flow_FY2022.png)
 
-## Edgeのtable
+**Income**
 
-<!-- EDGES -->
-| JPY bn | 2022/3 | 2023/3 | 2024/3 | 2025/3 | 2026/3 |
-|---|---:|---:|---:|---:|---:|
-| A. Outside → NHI group：revenue | 1,363.9 | 1,335.6 | 1,562.0 | 1,892.5 | 2,167.7 |
-| A. NHI group → Outside：cost | 1,220.9 | 1,242.8 | 1,396.1 | 1,551.7 | 1,805.6 |
-| B. Affiliates → NHI：revenue（interest・usage fee） | 228.0 | 321.7 | 448.8 | 490.2 | 504.8 |
-| B. Outside → NHI：revenue（asset saleなど） | 116.6 | 90.5 | 26.9 | 15.3 | 5.4 |
-| B. NHI → Outside：cost | 295.6 | 388.6 | 493.7 | 548.3 | 576.9 |
-| B. Outside → NSC：revenue | 485.2 | 461.6 | 598.3 | 683.5 | 757.5 |
-| B. NSC → Outside：cost | 446.7 | 455.2 | 524.3 | 577.3 | 643.3 |
-| B. Outside → NAM：revenue | 133.9 | 132.0 | 146.2 | 179.8 | 206.7 |
-| B. NAM → NSC：sales fee | 29.1 | 27.2 | 30.3 | 40.3 | 48.2 |
-| B. NAM → Outside：cost | 79.9 | 78.8 | 87.7 | 101.3 | 113.0 |
-| C. NSC → NHI：dividend | 85.0 | 67.5 | 83.6 | 104.3 | 121.5 |
-| C. NAM → NHI：dividend | 26.3 | 24.9 | 55.8 | 28.2 | 38.1 |
-| C. Other affiliates → NHI：dividend | 16.2 | 58.3 | 19.2 | 42.9 | 40.0 |
-| C. NHI → Shareholders：dividend | 70.7 | 57.3 | 60.2 | 112.5 | 179.7 |
-| C. NHI → Shareholders：share buyback | 39.6 | 24.7 | 61.0 | 59.0 | 101.5 |
-<!-- /EDGES -->
+![income FY2022](figures/income_FY2022.png)
+
+**Dividendとloan**
+
+![dividend loan FY2022](figures/dividend_loan_FY2022.png)
 
 ## Statementsのtable
 
@@ -79,6 +93,22 @@
 | operating cf | -862.8 | -694.8 | 132.6 | -678.6 | -843.0 |
 | investing cf | -593.2 | -233.2 | -887.9 | -848.6 | -1,498.9 |
 | financing cf | 1,112.7 | 1,283.9 | 1,012.9 | 1,679.7 | 2,095.9 |
+| commissions | 332.3 | 279.9 | 364.1 | 407.0 | 455.3 |
+| investment banking fees | 149.6 | 113.2 | 173.3 | 212.2 | 200.5 |
+| asset management fees | 270.0 | 271.7 | 310.2 | 378.2 | 468.6 |
+| trading | 368.8 | 563.3 | 491.6 | 580.1 | 696.9 |
+| private equity debt | 30.8 | 14.5 | 11.9 | 7.6 | 12.6 |
+| investment equity securities | 5.4 | -1.4 | 9.6 | 0.4 | 13.1 |
+| other revenue | 152.8 | 130.9 | 175.8 | 223.3 | 241.8 |
+| net interest | 54.1 | -36.5 | 25.6 | 83.6 | 78.9 |
+| compensation | 529.5 | 605.8 | 673.5 | 732.4 | 829.5 |
+| commissions paid | 105.2 | 119.2 | 137.3 | 177.5 | 221.9 |
+| it communication | 184.3 | 209.5 | 217.1 | 227.0 | 248.4 |
+| occupancy | 69.7 | 66.9 | 68.7 | 70.2 | 71.5 |
+| business development | 15.6 | 22.6 | 24.2 | 27.1 | 33.7 |
+| other expense | 232.9 | 162.0 | 167.2 | 186.4 | 222.9 |
+| income tax | 80.1 | 57.8 | 96.6 | 124.7 | 165.4 |
+| non controlling interest | 3.5 | -1.1 | 11.4 | 6.5 | 12.3 |
 <!-- /CONS -->
 
 ### NHI単体
@@ -104,20 +134,49 @@
 | total assets | 8,985.2 | 9,514.7 | 10,626.8 | 11,082.4 | 11,992.2 |
 | dividend paid | 70.7 | 57.3 | 60.2 | 112.5 | 179.7 |
 | share buyback | 39.6 | 24.7 | 61.0 | 59.0 | 101.5 |
+| personnel | 48.3 | 53.7 | 54.6 | 66.9 | 71.1 |
+| occupancy | 38.9 | 40.9 | 40.0 | 39.4 | 38.2 |
+| office it | 66.7 | 74.5 | 77.1 | 85.2 | 87.3 |
+| depreciation | 31.1 | 30.0 | 29.9 | 29.3 | 30.3 |
+| taxes and dues | 4.2 | 2.6 | 3.5 | 3.0 | 3.4 |
+| other expense | 7.2 | 8.2 | 7.8 | 8.8 | 9.4 |
+| short term loans made | 3,624.5 | 3,428.3 | 4,954.9 | 5,073.6 | 5,243.3 |
+| long term loans to affiliates | 2,085.0 | 2,679.0 | 2,214.2 | 2,714.6 | 3,317.8 |
+| short term borrowings | 2,057.9 | 1,809.1 | 2,349.2 | 2,919.1 | 3,420.0 |
+| bonds due within 1y | 30.0 | 100.0 | 287.0 | 550.2 | 549.0 |
+| bonds | 2,113.4 | 2,705.5 | 2,972.0 | 2,685.0 | 3,112.3 |
+| long term borrowings | 1,896.3 | 1,936.9 | 2,017.1 | 1,935.1 | 2,037.6 |
 <!-- /PARENT -->
 
 ### NSC（単体）
 <!-- NSC -->
 | JPY bn | 2022/3 | 2023/3 | 2024/3 | 2025/3 | 2026/3 |
 |---|---:|---:|---:|---:|---:|
+| commissions received | 381.0 | 342.0 | 459.2 | 535.3 | 609.9 |
+| trading | 128.1 | 153.3 | 179.1 | 201.8 | 205.2 |
+| financial revenue | 71.0 | 91.9 | 132.1 | 145.3 | 166.2 |
+| financial expense | 65.8 | 98.4 | 141.8 | 158.6 | 175.6 |
 | net revenue | 514.3 | 488.8 | 628.6 | 723.8 | 805.7 |
+| transaction related | 94.8 | 95.4 | 118.8 | 138.8 | 156.0 |
+| personnel | 173.2 | 165.0 | 183.1 | 190.5 | 199.4 |
+| occupancy | 33.9 | 32.9 | 31.4 | 31.2 | 30.3 |
+| office it | 128.0 | 137.5 | 135.8 | 135.3 | 148.9 |
+| depreciation | 1.4 | 1.4 | 1.0 | 1.2 | 1.1 |
+| taxes and dues | 4.5 | 8.2 | 5.9 | 8.3 | 9.9 |
+| other expense | 3.8 | 4.1 | 3.6 | 3.9 | 17.6 |
+| operating profit | 74.7 | 44.3 | 148.9 | 214.6 | 242.5 |
 | ordinary profit | 74.8 | 44.3 | 148.8 | 214.5 | 242.5 |
-| pretax profit | n/a | n/a | 150.5 | 207.3 | 235.7 |
+| pretax profit | 78.8 | 48.9 | 150.5 | 207.3 | 235.7 |
+| income tax | 11.3 | 15.3 | 46.2 | 60.7 | 73.3 |
 | net income | 67.5 | 33.6 | 104.3 | 146.5 | 162.4 |
-| net assets | n/a | 585.3 | 603.1 | 646.4 | 687.3 |
-| total assets | n/a | n/a | 17,078.9 | 15,605.7 | 16,784.4 |
+| net assets | 618.9 | 585.3 | 603.1 | 646.4 | 687.3 |
+| total assets | 12,831.0 | 14,373.2 | 17,078.9 | 15,605.7 | 16,784.4 |
 | dividend paid | 85.0 | 67.5 | 83.6 | 104.3 | 121.5 |
-| dividend paid from capital surplus | n/a | n/a | 50.0 | 0.0 | n/a |
+| dividend paid from capital surplus | 0.0 | 0.0 | 50.0 | 0.0 | 0.0 |
+| system fee paid to NHI | 91.4 | 97.7 | 98.0 | 98.4 | 109.7 |
+| interest paid to NHI | 6.8 | 6.8 | 6.9 | 8.7 | 12.2 |
+| short term borrowing from NHI | 104.0 | 15.9 | 133.0 | 52.7 | 70.6 |
+| long term borrowing from NHI | 470.0 | 470.0 | 470.0 | 470.0 | 495.0 |
 <!-- /NSC -->
 
 ### NAM（単体）
@@ -125,29 +184,44 @@
 | JPY bn | 2022/3 | 2023/3 | 2024/3 | 2025/3 | 2026/3 |
 |---|---:|---:|---:|---:|---:|
 | revenue | 133.9 | 132.0 | 146.2 | 179.8 | 206.7 |
-| pretax profit | 35.5 | 35.4 | 38.7 | 53.1 | 60.2 |
 | net income | 24.9 | 26.1 | 28.2 | 38.1 | 45.4 |
 | net assets | 86.4 | 87.6 | 60.1 | 70.1 | 77.5 |
 | total assets | 124.4 | 124.7 | 116.6 | 123.8 | 162.6 |
 | dividend paid | 26.3 | 24.9 | 55.8 | 28.2 | 38.1 |
 | fee paid to NSC | 29.1 | 27.2 | 30.3 | 40.3 | 48.2 |
-| borrowing from NHI year end | 0.0 | 0.0 | 13.7 | 6.0 | 32.1 |
+| fund management fee | 115.7 | 113.5 | 124.7 | 155.8 | 178.3 |
+| advisory fee | 17.7 | 18.2 | 21.2 | 23.7 | 28.0 |
+| other revenue | 0.5 | 0.3 | 0.3 | 0.3 | 0.4 |
+| commissions paid total | 39.1 | 38.7 | 43.3 | 56.9 | 67.1 |
+| research expense | 26.6 | 29.1 | 33.1 | 38.1 | 40.9 |
+| operating cost total | 71.0 | 73.6 | 82.5 | 101.8 | 115.7 |
+| salaries | 12.0 | 11.3 | 13.1 | 14.1 | 16.5 |
+| retirement benefit | 1.2 | 0.8 | 0.9 | 0.6 | 0.5 |
+| sga total | 29.6 | 29.7 | 31.5 | 33.1 | 37.4 |
+| operating profit | 33.4 | 28.8 | 32.2 | 44.8 | 53.5 |
+| dividend received | 3.5 | 7.6 | 7.1 | 6.6 | 7.4 |
+| money trust pl | -1.4 | -1.7 | -0.8 | -0.4 | -0.4 |
+| interest paid to NHI | 0.0 | 0.0 | 0.1 | 0.2 | 0.5 |
+| pretax profit | 35.5 | 35.4 | 38.7 | 53.1 | 60.2 |
+| borrowing from NHI | 0.0 | 0.0 | 13.7 | 6.0 | 32.1 |
 <!-- /NAM -->
 
 ## Calculationしたnumberとassumption
 
-discloseされたnumberではなく、このrepositoryでcalculateしたものです。`data/edges.csv` の `type` が `derived` のrowです。
+discloseされたnumberではなく、subtractionなどでcalculateしたものです。
 
-- **Other affiliatesのdividend** = NHI単体の関係会社受取配当金 − NSCのdividend − NAMのdividend
-  - FY2024のNSCのdividend 83.6のうち50.0は、資本剰余金からのdividendです。receiveする側では、通常、受取配当金ではなく株式の帳簿価額のdecreaseになるため、このsubtractionからexcludeしました。
-- **NSCのFY2026のdividend 121.5**：FY2026のstatementsのdividendのrowは直接readできていません。2025年4月25日に決議された期末配当 121,511 mnをuseしました。`期首net assets 646,374 + net income 162,409 − 121,511 = 期末net assets 687,272` がexactにmatchします。
-- **連結のcost** = net revenue − 当社株主に帰属するnet income。tax、非支配持分もincludeします。
-- **NSC・NAMのcost** = revenue − net income（NAMはNSCへのsales feeもsubtract）。taxに加え、営業外損益・特別損益もnetでincludeします。payeeにNHIなどのgroup companyもincludeされます。
-- **NSCのrevenue** = 純営業収益 − NAMからのsales fee。NAMのstatementsのfeeが、NSCで全部純営業収益にcountされるとassumeしています。
-- **NHI単体のgroupからのrevenue** = 営業収益 − 関係会社受取配当金。関係会社以外からのsmallなamountもincludeします。
-- **NHI単体のasset saleなど** = 特別利益 + 営業外損益（net）。
-- **NHI単体のcost** = 営業費用（金融費用もinclude）+ 特別損失 + 法人税等。
-- `n/a` は、sourceからconfirmできなかったnumberです。
+- **NHI単体 ← other affiliatesのdividend** = 関係会社受取配当金 − NSCのdividend − NAMのdividend
+  - FY2024のNSCのdividend 83.6のうち50.0は、資本剰余金からのdividendです。receiveする側では、通常、受取配当金ではなく株式の帳簿価額のdecreaseになるため、NHI単体のincomeには33.6だけを入れました。
+- **NHI単体 ← other affiliatesのloan interest、system利用料** = 関係会社貸付金利息、資産利用料 − NSC・NAMのぶん。NSCの「情報処理システム利用料」が、NHI側の「資産利用料」にcountされるとassumeしています。
+- **商標使用料、rent・その他**：相手のbreakdownがないので `affiliates` とwriteしました。関係会社以外からのsmallなamountもincludeします。
+- **asset saleなど** = 特別利益 + 営業外損益（net）
+- **NSCのその他の受入手数料** = 受入手数料 − NAMからのsales fee。NAMのstatementsのfeeが、全部NSCの受入手数料にcountされるとassumeしています。
+- **NSCの事務費（NHI以外）** = 事務費 − NHIへのsystem利用料。system利用料が事務費にincludeされるとassumeしています。
+- **NSCのinterest（net、NHI以外）** = 金融収益 − 金融費用 + NHIへのloan interest
+- **NAMの営業外・特別損益**：dividend、金銭の信託、NHIへのinterestをsubtractしたremainです。
+- **other affiliatesへのloan** = 短期貸付金 + 関係会社長期貸付金 − NSC・NAMへのloan。短期貸付金の相手が全部関係会社だとassumeしています。
+- **bank・marketからの借入金**：NHI単体の負債の残高です。lenderに関係会社がincludeされる可能性があります。
+- **NSCのdividend（FY2026）121.5**：2025年4月25日に決議された期末配当です。繰越利益剰余金のroll-forward `147,667 + 162,409 − 121,511 = 188,565`（JPY mn）が、期末残高とexactにmatchします。
 
 ## Sources
 
@@ -158,15 +232,16 @@ discloseされたnumberではなく、このrepositoryでcalculateしたもの�
 | S1 | [野村ホールディングス 第122期 有価証券報告書（EDINET S100YC5C）](https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/S100YC5C.pdf) | NHI連結（5年分）、NHI単体（FY2025・FY2026、主要指標は5年分）、NSCのFY2026 |
 | S2 | [野村ホールディングス 第119期 有価証券報告書](https://www.nomuraholdings.com/jp/investor/library/report/main/04/teaserItems5/0/linkList/0/link/119_full_jsec.pdf) | NHI単体（FY2022・FY2023） |
 | S3 | [野村ホールディングス 第120期 有価証券報告書（EDINET S100TTEY、gBizINFO）](https://info.gbiz.go.jp/hojin/edinetDownload?docId=S100TTEY) | NHI単体（FY2024） |
-| S4 | 野村證券 業務及び財産の状況に関する説明書 [2022年3月期](https://www.nomuraholdings.com/jp/company/group/nsc/nsc/main/0111/teaserItems1/0/tableContents/01/multiFileUpload20/link/disclosure_2022.pdf)・[2023年3月期](https://www.nomuraholdings.com/jp/company/group/nsc/nsc/main/0111/teaserItems1/0/tableContents/00/multiFileUpload20/link/disclosure_2023.pdf) ※ | NSC（FY2022・FY2023） |
-| S5 | [野村證券 業務及び財産の状況に関する説明書 2025年3月期](https://www.nomuraholdings.com/jp/company/group/nsc/nsc/main/0111/teaserItems1/0/tableContents/014/multiFileUpload20/link/disclosure_2025.pdf) | NSC（FY2024・FY2025、FY2023の一部） |
-| S6 | [野村證券 業務及び財産の状況に関する説明書 2026年3月期](https://www.nomuraholdings.com/jp/company/group/nsc/nsc/main/0111/teaserItems1/0/tableContents/013/multiFileUpload20/link/disclosure_2025.pdf) ※ | NSC（FY2026） |
-| S7 | S5に記載の2025年4月25日の決議と、S1・S5のnet assetsからのcheck | NSCのFY2026のdividend |
+| S4 | 野村證券 決算公告 [2022年3月期](https://www.nomura.co.jp/guide/pdf/20220701.pdf)・[2023年3月期](https://www.nomura.co.jp/guide/pdf/20230629.pdf) | NSC（FY2022・FY2023） |
+| S5 | [野村證券 業務及び財産の状況に関する説明書 2025年3月期](https://www.nomuraholdings.com/jp/company/group/nsc/nsc/main/0111/teaserItems1/0/tableContents/014/multiFileUpload20/link/disclosure_2025.pdf) | NSC（FY2024・FY2025） |
+| S6 | [野村證券 決算公告 2026年3月期](https://www.nomura.co.jp/guide/pdf/20260701.pdf) | NSC（FY2026） |
+| S7 | 野村證券 業務及び財産の状況に関する説明書 [2022年3月期](https://www.nomuraholdings.com/jp/company/group/nsc/nsc/main/0111/teaserItems1/0/tableContents/01/multiFileUpload20/link/disclosure_2022.pdf)・[2023年3月期](https://www.nomuraholdings.com/jp/company/group/nsc/nsc/main/0111/teaserItems1/0/tableContents/00/multiFileUpload20/link/disclosure_2023.pdf) ※、S5 | NSCのdividend |
 | S8 | [野村アセットマネジメント 財務状況等 2022年3月期](https://www.nomura-am.co.jp/corporate/zaimu/pdf/c_202203.pdf) | NAM（FY2022） |
 | S9 | [野村アセットマネジメント 財務状況等 2024年3月期](https://www.nomura-am.co.jp/corporate/zaimu/pdf/c_202403.pdf) | NAM（FY2023・FY2024） |
 | S10 | [野村アセットマネジメント 財務状況等 2026年3月期](https://nomura-am.co.jp/corporate/zaimu/pdf/c_202603.pdf) | NAM（FY2025・FY2026） |
+| S11 | [野村ホールディングス 2026年3月期 決算短信](https://finance-frontend-pc-dist.west.edge.storage-yahoo.jp/disclosure/20260424/20260423509338.pdf) | NHI連結のcostの内訳（FY2025・FY2026） |
 
-※ PDF全体はopenできず、search resultに表示されたPDFの抜粋からnumberをreadしました。ほかのnumberも、PDFのtextから自動でextractしたものです。importantなuseのbeforeに、原本とcompareしてください。
+※ S7のPDF（2022年3月期・2023年3月期）はopenできず、search resultに表示された抜粋から、dividendをreadしました。ほかのnumberも、PDFのtextから自動でextractしたものです。importantなuseのbeforeに、原本とcompareしてください。
 
 ## Build
 
@@ -175,4 +250,4 @@ pip install matplotlib
 python scripts/build.py
 ```
 
-`data/statements.csv` をeditしてrunすると、graph、`data/edges.csv`、このREADMEのtableがupdateされます。graphのrevenueとcostの差がnet incomeとmatchすること、NSC・NAMのnet assetsのroll-forwardは、run時に自動でcheckします。
+`data/statements.csv` をeditしてrunすると、graph、`data/edges.csv`、このREADMEのtableがupdateされます。in − out がnet incomeとmatchすること、内訳のsumがtotalとmatchすること、NSC・NAMのnet assetsのroll-forwardは、run時に自動でcheckします。
