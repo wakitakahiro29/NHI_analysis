@@ -284,6 +284,40 @@ ROE = net income / net assetsの期首・期末average です。
 | interest paid to NSC | n/a | n/a | 3.6 | 4.2 | 4.9 |
 <!-- /NFPS -->
 
+## Profitのボラティリティの分析
+
+NHI連結・NSC・NAMのpre-tax profitが、毎年どれくらい動くかのcompareです。dataは `analysis/pretax_history.csv`（17/3〜26/3、JPY mn）です。
+
+**method**：linear trendを引いた残りのボラティリティを、average profitで割ります。
+
+$$p_t = a + b\,t + u_t, \qquad \text{volatility} = \frac{1}{\langle p \rangle}\sqrt{\frac{\sum_t u_t^2}{T-2}}$$
+
+$p_t$ は $t$ 年目のpre-tax profit、$T$ は年の数です。
+
+| | 17/3〜24/3 | 17/3〜26/3 |
+|---|---:|---:|
+| NHI連結 | 58.1% | 54.3% |
+| NSC | 42.4% | 43.7% |
+| NAM | 3.7% | 15.7% |
+
+- **graphは17/3〜24/3です。** 直近2年（25/3・26/3）は、profit growthがlinear trendに乗らないため除いています。NAMは、直近2年を入れると15.7%に上がります。
+- NHI連結の58.1%は、19/3のloss（−37.7 bn）の影響が大きいです。NHI連結にはNSCとNAMも入っています。
+- 8年分のdataなので、estimateのerrorは大きいです。
+
+### NSCとNAM
+
+![NSCとNAM](analysis/nsc_vs_nam.png)
+
+### NHI連結とNAM
+
+![NHI連結とNAM](analysis/nhi_vs_nam.png)
+
+### NAMの金銭の信託
+
+NAMのpre-tax profitを、金銭の信託のP/Lとそれ以外に分けたものです。returnは、P/Lを期首と期末のaverage balanceで割っています。
+
+![NAMの金銭の信託](analysis/nam_money_trust.png)
+
 ## Calculationしたnumberとassumption
 
 discloseされたnumberではなく、subtractionなどでcalculateしたものです。
@@ -303,7 +337,7 @@ discloseされたnumberではなく、subtractionなどでcalculateしたもの�
 
 ## Sources
 
-すべてcompanyまたは公的機関のpublic documentです（access：2026年12月26日）。IDは `data/statements.csv` の `source` columnに対応します。
+すべてcompanyまたは公的機関のpublic documentです（access：2026年12月26日〜27日）。IDは `data/statements.csv` と `analysis/pretax_history.csv` の `source` columnに対応します。
 
 | ID | document | use |
 |---|---|---|
@@ -323,14 +357,18 @@ discloseされたnumberではなく、subtractionなどでcalculateしたもの�
 | S14 | [NFPS 業務及び財産の状況に関する説明書 2026年3月期（日本証券業協会）](https://www.jsda.or.jp/kyoukaiin/kyoukaiin/files/1187_nomurafps_202603.pdf) | NFPS（FY2025・FY2026） |
 | S15 | [NFPS 業務及び財産の状況に関する説明書 2025年3月期（日本証券業協会）](https://www.jsda.or.jp/kyoukaiin/kyoukaiin/files/1187_nomurafps_202503.pdf) | NFPS（FY2024） |
 | S16 | [NFPS 第12期決算公告（gBizINFO）](https://info.gbiz.go.jp/hojin/financialstatement?kessanJohoId=cd00785e-6e0d-48d4-8815-de81d14fdbde) | NFPS（FY2023） |
+| S17 | [野村ホールディングス 第114期 有価証券報告書（EDINET S100DACW）](https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/S100DACW.pdf)・[Form 6-K/A（SEC、2021年3月期までの5年分）](https://www.sec.gov/Archives/edgar/data/1163653/000119312524167441/d834980d6ka.htm) ※ | NHI連結のpre-tax profit（17/3〜21/3） |
+| S18 | 野村證券 業務及び財産の状況に関する説明書 [2018年3月期](https://www.nomuraholdings.com/jp/company/group/nsc/nsc/main/0111/teaserItems1/0/tableContents/05/multiFileUpload20/link/disclosure_2018.pdf)・[2020年3月期](https://www.nomuraholdings.com/jp/company/group/nsc/nsc/main/0111/teaserItems1/0/tableContents/03/multiFileUpload20/link/disclosure_2020.pdf) ※ | NSCのpre-tax profit（17/3〜20/3。21/3はS13） |
+| S19 | 野村アセットマネジメント 財務状況等 [2018年3月期](https://www.nomura-am.co.jp/corporate/zaimu/pdf/c_201803.pdf)・[2020年3月期](https://www.nomura-am.co.jp/corporate/zaimu/pdf/c_202003.pdf) | NAMのpre-tax profitと金銭の信託（17/3〜20/3。21/3・22/3はS8） |
 
-※ S13と、S7のPDF（2022年3月期・2023年3月期）はopenできず、search resultに表示された抜粋からreadしました。ほかのnumberも、PDFのtextから自動でextractしたものです。importantなuseのbeforeに、原本とcompareしてください。
+※ S13と、S7のPDF（2022年3月期・2023年3月期）はopenできず、search resultに表示された抜粋からreadしました。S17・S18も、原本はopenせずに同じ方法でreadしました。ほかのnumberも、PDFのtextから自動でextractしたものです。importantなuseのbeforeに、原本とcompareしてください。
 
 ## Build
 
 ```bash
 pip install matplotlib
-python scripts/build.py
+python scripts/build.py          # 年次のgraphとtable
+python analysis/volatility.py    # profitのボラティリティ
 ```
 
 `data/statements.csv` をeditしてrunすると、graph、`data/edges.csv`、このREADMEのtableがupdateされます。in − out がnet incomeとmatchすること、内訳のsumがtotalとmatchすること、NSC・NAMのnet assetsのroll-forwardは、run時に自動でcheckします。
