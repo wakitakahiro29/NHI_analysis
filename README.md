@@ -318,6 +318,25 @@ NAMのpre-tax profitを、金銭の信託のP/Lとそれ以外に分けたもの
 
 ![NAMの金銭の信託](analysis/nam_money_trust.png)
 
+### NAMの半期net income
+
+17/3〜26/3の20期（単体）です。下期は「通期 − 上期」で計算しています。dataとcalculationは [`analysis/nam_halfyear_net_income.xlsx`](analysis/nam_halfyear_net_income.xlsx) にあります。
+
+$$p_t = a + b\,t + c\,d_t + u_t, \qquad \sigma^2 = \frac{\sum_t u_t^2}{T-3}$$
+
+$p_t$ は半期 $t$ のnet income、$d_t$ は上期なら1、下期なら0です。直近2年（25/3・26/3）はoutlierとして除いています（$T = 16$）。
+
+| | JPY bn | averageに対する% |
+|---|---:|---:|
+| 半期のボラティリティ $\sigma$ | 1.11 | 8.7% |
+| 年率（$\sigma\sqrt{2}$） | 1.57 | 6.1% |
+
+- 年率は、$u_t$ が半期ごとにindependentとassumeしたnumberです。通期のdata（17/3〜24/3）で計算すると4.4%です。
+- 直近2年を入れると、年率は12.9%に上がります。
+- 26/9（2026年9月期）の上期は、2026年12月27日の時点で未公表です。
+
+![NAMの半期net income](analysis/nam_halfyear_net_income.png)
+
 ## Calculationしたnumberとassumption
 
 discloseされたnumberではなく、subtractionなどでcalculateしたものです。
@@ -360,15 +379,17 @@ discloseされたnumberではなく、subtractionなどでcalculateしたもの�
 | S17 | [野村ホールディングス 第114期 有価証券報告書（EDINET S100DACW）](https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/S100DACW.pdf)・[Form 6-K/A（SEC、2021年3月期までの5年分）](https://www.sec.gov/Archives/edgar/data/1163653/000119312524167441/d834980d6ka.htm) ※ | NHI連結のpre-tax profit（17/3〜21/3） |
 | S18 | 野村證券 業務及び財産の状況に関する説明書 [2018年3月期](https://www.nomuraholdings.com/jp/company/group/nsc/nsc/main/0111/teaserItems1/0/tableContents/05/multiFileUpload20/link/disclosure_2018.pdf)・[2020年3月期](https://www.nomuraholdings.com/jp/company/group/nsc/nsc/main/0111/teaserItems1/0/tableContents/03/multiFileUpload20/link/disclosure_2020.pdf) ※ | NSCのpre-tax profit（17/3〜20/3。21/3はS13） |
 | S19 | 野村アセットマネジメント 財務状況等 [2018年3月期](https://www.nomura-am.co.jp/corporate/zaimu/pdf/c_201803.pdf)・[2020年3月期](https://www.nomura-am.co.jp/corporate/zaimu/pdf/c_202003.pdf) | NAMのpre-tax profitと金銭の信託（17/3〜20/3。21/3・22/3はS8） |
+| S20 | 野村アセットマネジメント 財務状況等（中間） [2016年9月期](https://www.nomura-am.co.jp/corporate/zaimu/pdf/c_h2809.pdf)・[2017年9月期](https://www.nomura-am.co.jp/corporate/zaimu/pdf/c_h2909.pdf)・[2018年9月期](https://www.nomura-am.co.jp/corporate/zaimu/pdf/c_201809.pdf)・[2019年9月期](https://www.nomura-am.co.jp/corporate/zaimu/pdf/c_201909.pdf)・[2020年9月期](https://www.nomura-am.co.jp/corporate/zaimu/pdf/c_202009.pdf)・[2021年9月期](https://www.nomura-am.co.jp/corporate/zaimu/pdf/c_202109.pdf)・[2022年9月期](https://www.nomura-am.co.jp/corporate/zaimu/pdf/c_202209.pdf)・[2023年9月期](https://www.nomura-am.co.jp/corporate/zaimu/pdf/c_202309.pdf)・[2024年9月期](https://www.nomura-am.co.jp/corporate/zaimu/pdf/c_202409.pdf)・[2025年9月期](https://www.nomura-am.co.jp/corporate/zaimu/pdf/c_202509.pdf) | NAMの上期net income（通期はS8・S9・S10・S19） |
 
 ※ S13と、S7のPDF（2022年3月期・2023年3月期）はopenできず、search resultに表示された抜粋からreadしました。S17・S18も、原本はopenせずに同じ方法でreadしました。ほかのnumberも、PDFのtextから自動でextractしたものです。importantなuseのbeforeに、原本とcompareしてください。
 
 ## Build
 
 ```bash
-pip install matplotlib
+pip install matplotlib openpyxl
 python scripts/build.py          # 年次のgraphとtable
 python analysis/volatility.py    # profitのボラティリティ
+python analysis/nam_halfyear_vol.py  # NAMの半期net income
 ```
 
 `data/statements.csv` をeditしてrunすると、graph、`data/edges.csv`、このREADMEのtableがupdateされます。in − out がnet incomeとmatchすること、内訳のsumがtotalとmatchすること、NSC・NAMのnet assetsのroll-forwardは、run時に自動でcheckします。
