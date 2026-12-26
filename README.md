@@ -23,7 +23,7 @@ boxがcompany、arrowがmoneyのflowです。
 | purpleのdashed | loan・借入金・社債の期末残高（stock） | 元本は入らない。interestだけが入る |
 
 - boxの中は **in − out = net income** です。purpleと、payするgreenをexcludeしたarrowのsumとmatchします（scriptがrun時にcheckします）。
-- dashed lineのinsideが連結です。連結のrevenueとcostは、titleの下にあります。連結はUS基準で、`other affiliates` とoutsideのflowをdrawしていないので、dashed lineをcrossするarrowのsumとはmatchしません。
+- dashed lineのinsideが連結です。連結のrevenueとcostは、titleの下にあります。連結はUS基準で、NIP・NSIなどとoutsideのflowをdrawしていないので、dashed lineをcrossするarrowのsumとはmatchしません。
 - edgeのwidthは、amountがlargeなほどthickです。purpleだけはwidthがconstantです。
 - graphのedgeは [`data/edges.csv`](data/edges.csv)、mergeするbeforeの細かい内訳は [`data/income_detail.csv`](data/income_detail.csv) にあります。
 
@@ -31,7 +31,7 @@ boxがcompany、arrowがmoneyのflowです。
 
 | arrow | 内訳 |
 |---|---|
-| other affiliates → NHI「usage feeなど」 | system利用料（NSC以外）、商標使用料、rent、その他。商標使用料とrentにはNSC・NAMのpaymentもinclude |
+| NIP・NSI・NFPSなど → NHI「usage feeなど」 | system利用料（NSC以外）、商標使用料、rent、その他。商標使用料とrentにはNSC・NAMのpaymentもinclude |
 | NHI →「人件費・IT・taxなど」 | 人件費、事務・IT、不動産、減価償却、特別損失、tax、その他 |
 | NSC ←「tradingなど」 | trading、NHI以外とのinterest（net）、営業外・特別損益 |
 | NSC →「その他のcost」 | 取引関係費、事務費（NHI以外）、不動産、その他 |
@@ -48,7 +48,7 @@ FY2024のNSC → NHIのdividendの「※ +50.0」は、net incomeに入らない
 |---|---|
 | blue（outsideから入る） | assetが生んだrevenue |
 | orange（outsideへ出る） | liabilityが生んだcost。assetのlossも含む |
-| purple | NHIのloanのinterest。borrowしたcompanyのliabilityから出て、NHIのassetに入る |
+| purple | group内部のloanのinterest。borrowしたcompanyのliabilityから出て、lendしたcompany（NHI、またはNSC）のassetに入る |
 | green | dividend、share buyback。payする側のnet assetsから出て、NHIの「関係会社の株式」に入る |
 | gray | group内部のfee（sales fee、system利用料など） |
 
@@ -58,10 +58,18 @@ FY2024のNSC → NHIのdividendの「※ +50.0」は、net incomeに入らない
 - %は flow / 期末残高 です。arrowのwidthは、amountがlargeなほどthickです。
 - cellのheightは、readできるようにminimumをsetしたので、amountに正確にはproportionalではありません。companyどうしのsizeもcompareできません。
 
+**Company**
+
+- **NFPS**（野村ファイナンシャル・プロダクツ・サービシズ）：Tokyoでderivativesやrepoなどのtradingをするcompanyです。NHIとNSCの両方からborrowしています。NHIからのloanの内訳がわかるFY2024以降だけ、単独の箱にしました。FY2022・FY2023は「NIP・NSI・NFPS など」にincludeしています。
+- **NIP・NSI など**：ノムラ・インターナショナル PLC（London）、ノムラ・セキュリティーズ・インターナショナル（New York）と、そのほかの関係会社全部です。BSは省略し、NHIとのarrowだけをdrawしました。arrowのamountは、NHI全体のnumberからNSC・NAM・NFPSのぶんをsubtractしたものです。
+
 **Itemとflowをmatchするときのassumption**
 
 - **NSCの金融収益と金融費用**：itemごとの内訳がないので、「担保貸付金・現金など」（trading商品以外のassets全部）と「担保借入金など」（trading商品とNHIのloan以外のliabilities全部）にまとめました。実際には、trading商品のinterestも入ります。
-- **NSCのtrading**：assetsとliabilitiesのtrading商品のnetなので、assetsのcellにまとめてwriteしました。
+- **NFPSの金融収益と金融費用**：NSCと同じ方法でまとめました。
+- **NFPSの業務委託**：NIPとノムラ・アジアへのpaymentのsumです。FY2024は全額を確認できないので、「販管費」にまとめました。
+- **NFPSのtax**：net incomeとの差なので、営業外損益もincludeします。refundなどでプラスの年は、入るarrowにしました。
+- **NSCのtrading（NFPSも同じ）**：assetsとliabilitiesのtrading商品のnetなので、assetsのcellにまとめてwriteしました。
 - **NHI単体の「その他」のasset**：systemやbuildingなどの固定資産をincludeするので、資産利用料とrentを生んだとassumeしました。
 - **NHI単体の金融費用**：全部borrowing・bondから生まれたとassumeしました。
 - **asset saleなど**：売ったassetは期末のBSに残らないので、ひもづけていません。
@@ -253,6 +261,29 @@ ROE = net income / net assetsの期首・期末average です。
 | asset shares of affiliates | 9.2 | 10.0 | 9.5 | 6.6 | 6.9 |
 <!-- /NAM -->
 
+### NFPS（単体）
+<!-- NFPS -->
+| JPY bn | 2022/3 | 2023/3 | 2024/3 | 2025/3 | 2026/3 |
+|---|---:|---:|---:|---:|---:|
+| net revenue | n/a | 159.7 | 110.3 | 155.7 | 151.1 |
+| trading | n/a | 252.0 | 115.2 | 123.7 | 154.4 |
+| financial revenue | n/a | n/a | 261.4 | 281.8 | 220.0 |
+| financial expense | n/a | 120.1 | 266.2 | 249.8 | 223.3 |
+| sga total | n/a | 160.7 | 124.8 | 159.6 | 144.1 |
+| outsourcing paid to affiliates | n/a | n/a | n/a | 105.2 | 87.8 |
+| operating profit | n/a | -1.0 | -14.4 | -3.9 | 7.1 |
+| net income | n/a | -5.6 | -7.7 | -2.6 | 5.6 |
+| total assets | n/a | 11,591.9 | 9,003.3 | 10,915.9 | 10,832.9 |
+| asset trading | n/a | n/a | 3,186.7 | 5,003.6 | 4,870.9 |
+| liability trading | n/a | n/a | 2,905.6 | 3,014.7 | 3,087.5 |
+| net assets | n/a | 299.7 | 292.0 | 289.4 | 295.0 |
+| short term borrowing from NHI | n/a | n/a | 159.0 | 593.0 | 76.0 |
+| long term borrowing from NHI | n/a | n/a | 349.3 | 345.8 | 361.8 |
+| borrowing from NSC | n/a | n/a | 630.0 | 260.0 | 620.0 |
+| interest paid to NHI | n/a | n/a | 19.4 | 22.5 | 21.9 |
+| interest paid to NSC | n/a | n/a | 3.6 | 4.2 | 4.9 |
+<!-- /NFPS -->
+
 ## Calculationしたnumberとassumption
 
 discloseされたnumberではなく、subtractionなどでcalculateしたものです。
@@ -289,6 +320,9 @@ discloseされたnumberではなく、subtractionなどでcalculateしたもの�
 | S11 | [野村ホールディングス 2026年3月期 決算短信](https://finance-frontend-pc-dist.west.edge.storage-yahoo.jp/disclosure/20260424/20260423509338.pdf) | NHI連結のcostの内訳（FY2025・FY2026） |
 | S12 | 野村證券 決算公告 [2024年3月期](https://www.nomura.co.jp/guide/pdf/20240701.pdf)・[2025年3月期](https://www.nomura.co.jp/guide/pdf/20250701.pdf) | NSCのBSの内訳（FY2024・FY2025） |
 | S13 | [野村證券 業務及び財産の状況に関する説明書 2021年3月期](https://www.nomuraholdings.com/jp/company/group/nsc/nsc/main/0111/teaserItems1/0/tableContents/02/multiFileUpload20/link/disclosure_2021.pdf) ※ | NSCのFY2022の期首net assets（NHIはS2、NAMはS8） |
+| S14 | [NFPS 業務及び財産の状況に関する説明書 2026年3月期（日本証券業協会）](https://www.jsda.or.jp/kyoukaiin/kyoukaiin/files/1187_nomurafps_202603.pdf) | NFPS（FY2025・FY2026） |
+| S15 | [NFPS 業務及び財産の状況に関する説明書 2025年3月期（日本証券業協会）](https://www.jsda.or.jp/kyoukaiin/kyoukaiin/files/1187_nomurafps_202503.pdf) | NFPS（FY2024） |
+| S16 | [NFPS 第12期決算公告（gBizINFO）](https://info.gbiz.go.jp/hojin/financialstatement?kessanJohoId=cd00785e-6e0d-48d4-8815-de81d14fdbde) | NFPS（FY2023） |
 
 ※ S13と、S7のPDF（2022年3月期・2023年3月期）はopenできず、search resultに表示された抜粋からreadしました。ほかのnumberも、PDFのtextから自動でextractしたものです。importantなuseのbeforeに、原本とcompareしてください。
 
