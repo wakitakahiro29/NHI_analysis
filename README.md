@@ -8,75 +8,55 @@
 
 ## Graphの見方
 
-各年に2枚あります。
+各年1枚です。boxがcompany、arrowがmoneyのflowです。
 
-1. **Income**：左がreceiveするmoney、右がpayするmoney（またはcost）です。boxの中のnet incomeは、**in − out** とmatchします（scriptがrun時にcheckします）。カッコの中は相手です。
-2. **Dividendとloan**：payするdividend、share buyback、loanの元本は、net incomeのcalculationに入らないのでseparateしました。
+| edge | meaning | net incomeに入るか |
+|---|---|---|
+| blue | revenue | 入る |
+| orange | cost | 入る |
+| gray | group内部のfeeとinterest | 入る（連結ではremoveされる） |
+| green | dividend、share buyback | receiveする側だけ入る。payする側では入らない |
+| purpleのdashed | loan・借入金・社債の期末残高（stock） | 元本は入らない。interestだけが入る |
 
-| edge | meaning |
+- boxの中は **in − out = net income** です。purpleと、payするgreenをexcludeしたarrowのsumとmatchします（scriptがrun時にcheckします）。
+- dashed lineのinsideが連結です。連結のrevenueとcostは、titleの下にあります。連結はUS基準で、`other affiliates` とoutsideのflowをdrawしていないので、dashed lineをcrossするarrowのsumとはmatchしません。
+- edgeのwidthは、amountがlargeなほどthickです。purpleだけはwidthがconstantです。
+- graphのedgeは [`data/edges.csv`](data/edges.csv)、mergeするbeforeの細かい内訳は [`data/income_detail.csv`](data/income_detail.csv) にあります。
+
+**Mergeしたarrowの内訳**
+
+| arrow | 内訳 |
 |---|---|
-| blue | revenue |
-| orange | cost |
-| gray | NHI・NSC・NAMなどのgroup内部のfeeとinterest。連結ではremoveされる |
-| green | dividend、share buyback |
-| purple | loanの期末残高（flowではなくstock） |
+| other affiliates → NHI「usage feeなど」 | system利用料（NSC以外）、商標使用料、rent、その他。商標使用料とrentにはNSC・NAMのpaymentもinclude |
+| NHI →「人件費・IT・taxなど」 | 人件費、事務・IT、不動産、減価償却、特別損失、tax、その他 |
+| NSC ←「tradingなど」 | trading、NHI以外とのinterest（net）、営業外・特別損益 |
+| NSC →「その他のcost」 | 取引関係費、事務費（NHI以外）、不動産、その他 |
+| NAM ←「dividendなど」 | NAMのsubsidiaryからのdividend、金銭の信託のP/L、営業外・特別損益 |
+| NAM →「運用委託・sales fee」 | 調査費（運用の委託をinclude）、NSC以外へのsales fee |
 
-- **loanとnet income**：元本はnet incomeに入りません。入るのはinterestだけです。
-- **dividendとnet income**：receiveするdividendは単体のnet incomeに入ります。payするdividendは入りません。
-- edgeのwidthは、amountがlargeなほどthickです。incomeのscaleはcompanyごとにdifferentです。
-- 全部のedgeのnumberは [`data/edges.csv`](data/edges.csv) にあります。
+FY2024のNSC → NHIのdividendの「※ +50.0」は、net incomeに入らない50.0が別にあるというmeaningです（下のassumptionを見てください）。
 
 ## Graph（年次）
 
 ### FY2026（2026年3月期）
 
-**Income**
-
-![income FY2026](figures/income_FY2026.png)
-
-**Dividendとloan**
-
-![dividend loan FY2026](figures/dividend_loan_FY2026.png)
+![NHI group FY2026](figures/network_FY2026.png)
 
 ### FY2025（2025年3月期）
 
-**Income**
-
-![income FY2025](figures/income_FY2025.png)
-
-**Dividendとloan**
-
-![dividend loan FY2025](figures/dividend_loan_FY2025.png)
+![NHI group FY2025](figures/network_FY2025.png)
 
 ### FY2024（2024年3月期）
 
-**Income**
-
-![income FY2024](figures/income_FY2024.png)
-
-**Dividendとloan**
-
-![dividend loan FY2024](figures/dividend_loan_FY2024.png)
+![NHI group FY2024](figures/network_FY2024.png)
 
 ### FY2023（2023年3月期）
 
-**Income**
-
-![income FY2023](figures/income_FY2023.png)
-
-**Dividendとloan**
-
-![dividend loan FY2023](figures/dividend_loan_FY2023.png)
+![NHI group FY2023](figures/network_FY2023.png)
 
 ### FY2022（2022年3月期）
 
-**Income**
-
-![income FY2022](figures/income_FY2022.png)
-
-**Dividendとloan**
-
-![dividend loan FY2022](figures/dividend_loan_FY2022.png)
+![NHI group FY2022](figures/network_FY2022.png)
 
 ## Statementsのtable
 
@@ -211,7 +191,7 @@
 discloseされたnumberではなく、subtractionなどでcalculateしたものです。
 
 - **NHI単体 ← other affiliatesのdividend** = 関係会社受取配当金 − NSCのdividend − NAMのdividend
-  - FY2024のNSCのdividend 83.6のうち50.0は、資本剰余金からのdividendです。receiveする側では、通常、受取配当金ではなく株式の帳簿価額のdecreaseになるため、NHI単体のincomeには33.6だけを入れました。
+  - ※ FY2024のNSCのdividend 83.6のうち50.0は、資本剰余金からのdividendです。receiveする側では、通常、受取配当金ではなく株式の帳簿価額のdecreaseになるため、NHI単体のincomeには33.6だけを入れました。
 - **NHI単体 ← other affiliatesのloan interest、system利用料** = 関係会社貸付金利息、資産利用料 − NSC・NAMのぶん。NSCの「情報処理システム利用料」が、NHI側の「資産利用料」にcountされるとassumeしています。
 - **商標使用料、rent・その他**：相手のbreakdownがないので `affiliates` とwriteしました。関係会社以外からのsmallなamountもincludeします。
 - **asset saleなど** = 特別利益 + 営業外損益（net）
