@@ -1,76 +1,76 @@
 year,panel,from,to,flow,JPY_bn,type
-FY2022,A,Outside,NHI group,net revenue,1363.890,reported
-FY2022,A,NHI group,Cost,non-interest expense,1137.267,derived
-FY2022,A,NHI group,Tax・NCI,tax + non-controlling interest,83.627,derived
-FY2022,A,NHI group,Net income,net income,142.996,reported
-FY2022,B,NSC,NHI,dividend,85.000,reported
-FY2022,B,NAM,NHI,dividend,26.268,reported
-FY2022,B,Other affiliates,NHI,dividend,16.250,derived
-FY2022,B,NAM,NSC,fund sales fee,29.119,reported
-FY2022,B,NHI,NAM,loan (year-end balance),0.000,reported
-FY2022,B,Affiliates total,NHI,loan interest,52.744,reported
-FY2022,B,Affiliates total,NHI,"asset usage, rent, trademark, other",175.226,derived
-FY2022,B,NHI,Lenders,interest expense,51.408,reported
-FY2022,B,NHI,Other cost,other operating expense,196.380,derived
-FY2022,B,NHI,Shareholders,dividend,70.714,reported
-FY2022,B,NHI,Shareholders,share buyback,39.650,reported
-FY2023,A,Outside,NHI group,net revenue,1335.577,reported
-FY2023,A,NHI group,Cost,non-interest expense,1186.103,derived
-FY2023,A,NHI group,Tax・NCI,tax + non-controlling interest,56.688,derived
-FY2023,A,NHI group,Net income,net income,92.786,reported
-FY2023,B,NSC,NHI,dividend,67.472,reported
-FY2023,B,NAM,NHI,dividend,24.877,reported
-FY2023,B,Other affiliates,NHI,dividend,58.302,derived
-FY2023,B,NAM,NSC,fund sales fee,27.180,reported
-FY2023,B,NHI,NAM,loan (year-end balance),0.000,reported
-FY2023,B,Affiliates total,NHI,loan interest,134.746,reported
-FY2023,B,Affiliates total,NHI,"asset usage, rent, trademark, other",186.924,derived
-FY2023,B,NHI,Lenders,interest expense,148.853,reported
-FY2023,B,NHI,Other cost,other operating expense,209.897,derived
-FY2023,B,NHI,Shareholders,dividend,57.262,reported
-FY2023,B,NHI,Shareholders,share buyback,24.728,reported
-FY2024,A,Outside,NHI group,net revenue,1562.000,reported
-FY2024,A,NHI group,Cost,non-interest expense,1288.150,derived
-FY2024,A,NHI group,Tax・NCI,tax + non-controlling interest,107.987,derived
-FY2024,A,NHI group,Net income,net income,165.863,reported
-FY2024,B,NSC,NHI,dividend,83.555,reported
-FY2024,B,NAM,NHI,dividend,55.782,reported
-FY2024,B,Other affiliates,NHI,dividend,19.235,derived
-FY2024,B,NAM,NSC,fund sales fee,30.272,reported
-FY2024,B,NHI,NAM,loan (year-end balance),13.700,reported
-FY2024,B,Affiliates total,NHI,loan interest,239.682,reported
-FY2024,B,Affiliates total,NHI,"asset usage, rent, trademark, other",209.072,derived
-FY2024,B,NHI,Lenders,interest expense,267.527,reported
-FY2024,B,NHI,Other cost,other operating expense,212.832,derived
-FY2024,B,NHI,Shareholders,dividend,60.164,reported
-FY2024,B,NHI,Shareholders,share buyback,61.029,reported
-FY2025,A,Outside,NHI group,net revenue,1892.485,reported
-FY2025,A,NHI group,Cost,non-interest expense,1420.521,derived
-FY2025,A,NHI group,Tax・NCI,tax + non-controlling interest,131.228,derived
-FY2025,A,NHI group,Net income,net income,340.736,reported
-FY2025,B,NSC,NHI,dividend,104.290,reported
-FY2025,B,NAM,NHI,dividend,28.174,reported
-FY2025,B,Other affiliates,NHI,dividend,42.932,derived
-FY2025,B,NAM,NSC,fund sales fee,40.328,reported
-FY2025,B,NHI,NAM,loan (year-end balance),6.000,reported
-FY2025,B,Affiliates total,NHI,loan interest,274.818,reported
-FY2025,B,Affiliates total,NHI,"asset usage, rent, trademark, other",215.430,derived
-FY2025,B,NHI,Lenders,interest expense,305.994,reported
-FY2025,B,NHI,Other cost,other operating expense,232.606,derived
-FY2025,B,NHI,Shareholders,dividend,112.541,reported
-FY2025,B,NHI,Shareholders,share buyback,59.006,reported
-FY2026,A,Outside,NHI group,net revenue,2167.713,reported
-FY2026,A,NHI group,Cost,non-interest expense,1627.892,derived
-FY2026,A,NHI group,Tax・NCI,tax + non-controlling interest,177.692,derived
-FY2026,A,NHI group,Net income,net income,362.129,reported
-FY2026,B,NSC,NHI,dividend,121.511,derived
-FY2026,B,NAM,NHI,dividend,38.115,reported
-FY2026,B,Other affiliates,NHI,dividend,40.018,derived
-FY2026,B,NAM,NSC,fund sales fee,48.195,reported
-FY2026,B,NHI,NAM,loan (year-end balance),32.100,reported
-FY2026,B,Affiliates total,NHI,loan interest,270.803,reported
-FY2026,B,Affiliates total,NHI,"asset usage, rent, trademark, other",234.045,derived
-FY2026,B,NHI,Lenders,interest expense,305.089,reported
-FY2026,B,NHI,Other cost,other operating expense,239.856,derived
-FY2026,B,NHI,Shareholders,dividend,179.742,reported
-FY2026,B,NHI,Shareholders,share buyback,101.499,reported
+FY2022,A,Outside,NHI group,revenue,1363.890,reported
+FY2022,A,NHI group,Outside,cost,1220.894,derived
+FY2022,B,Affiliates,NHI,revenue（interest・usage fee）,227.969,derived
+FY2022,B,Outside,NHI,revenue（asset saleなど）,116.607,derived
+FY2022,B,NHI,Outside,cost,295.625,derived
+FY2022,B,Outside,NSC,revenue,485.171,derived
+FY2022,B,NSC,Outside,cost,446.748,derived
+FY2022,B,Outside,NAM,revenue,133.935,reported
+FY2022,B,NAM,NSC,sales fee,29.119,reported
+FY2022,B,NAM,Outside,cost,79.912,derived
+FY2022,C,NSC,NHI,dividend,85.000,reported
+FY2022,C,NAM,NHI,dividend,26.268,reported
+FY2022,C,Other affiliates,NHI,dividend,16.250,derived
+FY2022,C,NHI,Shareholders,dividend,70.714,reported
+FY2022,C,NHI,Shareholders,share buyback,39.650,reported
+FY2023,A,Outside,NHI group,revenue,1335.577,reported
+FY2023,A,NHI group,Outside,cost,1242.791,derived
+FY2023,B,Affiliates,NHI,revenue（interest・usage fee）,321.670,derived
+FY2023,B,Outside,NHI,revenue（asset saleなど）,90.510,derived
+FY2023,B,NHI,Outside,cost,388.568,derived
+FY2023,B,Outside,NSC,revenue,461.597,derived
+FY2023,B,NSC,Outside,cost,455.220,derived
+FY2023,B,Outside,NAM,revenue,132.021,reported
+FY2023,B,NAM,NSC,sales fee,27.180,reported
+FY2023,B,NAM,Outside,cost,78.777,derived
+FY2023,C,NSC,NHI,dividend,67.472,reported
+FY2023,C,NAM,NHI,dividend,24.877,reported
+FY2023,C,Other affiliates,NHI,dividend,58.302,derived
+FY2023,C,NHI,Shareholders,dividend,57.262,reported
+FY2023,C,NHI,Shareholders,share buyback,24.728,reported
+FY2024,A,Outside,NHI group,revenue,1562.000,reported
+FY2024,A,NHI group,Outside,cost,1396.137,derived
+FY2024,B,Affiliates,NHI,revenue（interest・usage fee）,448.754,derived
+FY2024,B,Outside,NHI,revenue（asset saleなど）,26.913,derived
+FY2024,B,NHI,Outside,cost,493.690,derived
+FY2024,B,Outside,NSC,revenue,598.346,derived
+FY2024,B,NSC,Outside,cost,524.312,derived
+FY2024,B,Outside,NAM,revenue,146.202,reported
+FY2024,B,NAM,NSC,sales fee,30.272,reported
+FY2024,B,NAM,Outside,cost,87.747,derived
+FY2024,C,NSC,NHI,dividend,83.555,reported
+FY2024,C,NAM,NHI,dividend,55.782,reported
+FY2024,C,Other affiliates,NHI,dividend,19.235,derived
+FY2024,C,NHI,Shareholders,dividend,60.164,reported
+FY2024,C,NHI,Shareholders,share buyback,61.029,reported
+FY2025,A,Outside,NHI group,revenue,1892.485,reported
+FY2025,A,NHI group,Outside,cost,1551.749,derived
+FY2025,B,Affiliates,NHI,revenue（interest・usage fee）,490.247,derived
+FY2025,B,Outside,NHI,revenue（asset saleなど）,15.309,derived
+FY2025,B,NHI,Outside,cost,548.276,derived
+FY2025,B,Outside,NSC,revenue,683.505,derived
+FY2025,B,NSC,Outside,cost,577.314,derived
+FY2025,B,Outside,NAM,revenue,179.770,reported
+FY2025,B,NAM,NSC,sales fee,40.328,reported
+FY2025,B,NAM,Outside,cost,101.337,derived
+FY2025,C,NSC,NHI,dividend,104.290,reported
+FY2025,C,NAM,NHI,dividend,28.174,reported
+FY2025,C,Other affiliates,NHI,dividend,42.932,derived
+FY2025,C,NHI,Shareholders,dividend,112.541,reported
+FY2025,C,NHI,Shareholders,share buyback,59.006,reported
+FY2026,A,Outside,NHI group,revenue,2167.713,reported
+FY2026,A,NHI group,Outside,cost,1805.584,derived
+FY2026,B,Affiliates,NHI,revenue（interest・usage fee）,504.847,derived
+FY2026,B,Outside,NHI,revenue（asset saleなど）,5.398,derived
+FY2026,B,NHI,Outside,cost,576.925,derived
+FY2026,B,Outside,NSC,revenue,757.518,derived
+FY2026,B,NSC,Outside,cost,643.304,derived
+FY2026,B,Outside,NAM,revenue,206.660,reported
+FY2026,B,NAM,NSC,sales fee,48.195,reported
+FY2026,B,NAM,Outside,cost,113.048,derived
+FY2026,C,NSC,NHI,dividend,121.511,derived
+FY2026,C,NAM,NHI,dividend,38.115,reported
+FY2026,C,Other affiliates,NHI,dividend,40.018,derived
+FY2026,C,NHI,Shareholders,dividend,179.742,reported
+FY2026,C,NHI,Shareholders,share buyback,101.499,reported

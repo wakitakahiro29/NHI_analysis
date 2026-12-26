@@ -8,14 +8,22 @@
 
 ## Graphの見方
 
+| panel | content |
+|---|---|
+| A | 連結のrevenueとcost |
+| B | NHI単体・NSC・NAMのrevenueとcost |
+| C | dividendとshare buyback。revenueとcostとはseparateして見る |
+
 | edge | meaning |
 |---|---|
-| orange | group内部のflow。連結ではremoveされる |
-| purple | groupまたはNHI単体から見たoutsideとのflow |
-| grayのdashed | loanの期末残高（flowではなくstock） |
+| blue | revenue |
+| orange | cost（taxなどもinclude） |
+| gray | group内部のrevenue・cost。連結ではremoveされる |
+| green | dividend、share buyback |
 
-- edgeのwidthは、amountがlargeなほどthickです。panel Aとpanel Bではscaleがdifferentです。
-- `Affiliates total` は関係会社全部のtotalで、NSCとNAMもincludeします。
+- 連結・NSC・NAMでは、**net income = enterするedge − exitするedge** です。だからnet incomeはgraphにdrawしていません。
+- NHI単体だけは、panel Cでreceiveするdividendもrevenueなので、**net income = panel Bの差 + 関係会社受取配当金** です。
+- edgeのwidthは、amountがlargeなほどthickです。scaleはpanelごとにdifferentです。
 
 ## Graph（年次）
 
@@ -34,22 +42,26 @@
 ### FY2022（2022年3月期）
 ![FY2022](figures/flow_FY2022.png)
 
-## Edgeのtable（panel B）
+## Edgeのtable
 
 <!-- EDGES -->
 | JPY bn | 2022/3 | 2023/3 | 2024/3 | 2025/3 | 2026/3 |
 |---|---:|---:|---:|---:|---:|
-| NSC → NHI：dividend | 85.0 | 67.5 | 83.6 | 104.3 | 121.5 |
-| NAM → NHI：dividend | 26.3 | 24.9 | 55.8 | 28.2 | 38.1 |
-| Other affiliates → NHI：dividend | 16.2 | 58.3 | 19.2 | 42.9 | 40.0 |
-| NAM → NSC：fund sales fee | 29.1 | 27.2 | 30.3 | 40.3 | 48.2 |
-| NHI → NAM：loan (year-end balance) | 0.0 | 0.0 | 13.7 | 6.0 | 32.1 |
-| Affiliates total → NHI：loan interest | 52.7 | 134.7 | 239.7 | 274.8 | 270.8 |
-| Affiliates total → NHI：asset usage, rent, trademark, other | 175.2 | 186.9 | 209.1 | 215.4 | 234.0 |
-| NHI → Lenders：interest expense | 51.4 | 148.9 | 267.5 | 306.0 | 305.1 |
-| NHI → Other cost：other operating expense | 196.4 | 209.9 | 212.8 | 232.6 | 239.9 |
-| NHI → Shareholders：dividend | 70.7 | 57.3 | 60.2 | 112.5 | 179.7 |
-| NHI → Shareholders：share buyback | 39.6 | 24.7 | 61.0 | 59.0 | 101.5 |
+| A. Outside → NHI group：revenue | 1,363.9 | 1,335.6 | 1,562.0 | 1,892.5 | 2,167.7 |
+| A. NHI group → Outside：cost | 1,220.9 | 1,242.8 | 1,396.1 | 1,551.7 | 1,805.6 |
+| B. Affiliates → NHI：revenue（interest・usage fee） | 228.0 | 321.7 | 448.8 | 490.2 | 504.8 |
+| B. Outside → NHI：revenue（asset saleなど） | 116.6 | 90.5 | 26.9 | 15.3 | 5.4 |
+| B. NHI → Outside：cost | 295.6 | 388.6 | 493.7 | 548.3 | 576.9 |
+| B. Outside → NSC：revenue | 485.2 | 461.6 | 598.3 | 683.5 | 757.5 |
+| B. NSC → Outside：cost | 446.7 | 455.2 | 524.3 | 577.3 | 643.3 |
+| B. Outside → NAM：revenue | 133.9 | 132.0 | 146.2 | 179.8 | 206.7 |
+| B. NAM → NSC：sales fee | 29.1 | 27.2 | 30.3 | 40.3 | 48.2 |
+| B. NAM → Outside：cost | 79.9 | 78.8 | 87.7 | 101.3 | 113.0 |
+| C. NSC → NHI：dividend | 85.0 | 67.5 | 83.6 | 104.3 | 121.5 |
+| C. NAM → NHI：dividend | 26.3 | 24.9 | 55.8 | 28.2 | 38.1 |
+| C. Other affiliates → NHI：dividend | 16.2 | 58.3 | 19.2 | 42.9 | 40.0 |
+| C. NHI → Shareholders：dividend | 70.7 | 57.3 | 60.2 | 112.5 | 179.7 |
+| C. NHI → Shareholders：share buyback | 39.6 | 24.7 | 61.0 | 59.0 | 101.5 |
 <!-- /EDGES -->
 
 ## Statementsのtable
@@ -129,11 +141,12 @@ discloseされたnumberではなく、このrepositoryでcalculateしたもの�
 - **Other affiliatesのdividend** = NHI単体の関係会社受取配当金 − NSCのdividend − NAMのdividend
   - FY2024のNSCのdividend 83.6のうち50.0は、資本剰余金からのdividendです。receiveする側では、通常、受取配当金ではなく株式の帳簿価額のdecreaseになるため、このsubtractionからexcludeしました。
 - **NSCのFY2026のdividend 121.5**：FY2026のstatementsのdividendのrowは直接readできていません。2025年4月25日に決議された期末配当 121,511 mnをuseしました。`期首net assets 646,374 + net income 162,409 − 121,511 = 期末net assets 687,272` がexactにmatchします。
-- **Cost**（panel A）= net revenue − pre-tax profit
-- **Tax・NCI**（panel A）= pre-tax profit − 当社株主に帰属するnet income（NCI = 非支配持分）
-- **Other cost**（panel B）= 営業費用 − 金融費用。いずれも、payeeに関係会社がincludeされます。
-- `usage fee etc.` = 資産利用料 + 不動産賃貸収入 + 商標使用料 + その他。関係会社以外からのsmallなamountもincludeします。
-- NHI単体の営業外損益・特別損益・taxは、graphにはdrawせず、tableだけにあります。そのため、NHI単体のnodeのinとoutの差は、net incomeとmatchしません。
+- **連結のcost** = net revenue − 当社株主に帰属するnet income。tax、非支配持分もincludeします。
+- **NSC・NAMのcost** = revenue − net income（NAMはNSCへのsales feeもsubtract）。taxに加え、営業外損益・特別損益もnetでincludeします。payeeにNHIなどのgroup companyもincludeされます。
+- **NSCのrevenue** = 純営業収益 − NAMからのsales fee。NAMのstatementsのfeeが、NSCで全部純営業収益にcountされるとassumeしています。
+- **NHI単体のgroupからのrevenue** = 営業収益 − 関係会社受取配当金。関係会社以外からのsmallなamountもincludeします。
+- **NHI単体のasset saleなど** = 特別利益 + 営業外損益（net）。
+- **NHI単体のcost** = 営業費用（金融費用もinclude）+ 特別損失 + 法人税等。
 - `n/a` は、sourceからconfirmできなかったnumberです。
 
 ## Sources
@@ -162,4 +175,4 @@ pip install matplotlib
 python scripts/build.py
 ```
 
-`data/statements.csv` をeditしてrunすると、graph、`data/edges.csv`、このREADMEのtableがupdateされます。NHI単体の営業収益の内訳とnet income、NSC・NAMのnet assetsのroll-forwardは、run時に自動でcheckします。
+`data/statements.csv` をeditしてrunすると、graph、`data/edges.csv`、このREADMEのtableがupdateされます。graphのrevenueとcostの差がnet incomeとmatchすること、NSC・NAMのnet assetsのroll-forwardは、run時に自動でcheckします。
