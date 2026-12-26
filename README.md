@@ -40,14 +40,30 @@ boxがcompany、arrowがmoneyのflowです。
 
 FY2024のNSC → NHIのdividendの「※ +50.0」は、net incomeに入らない50.0が別にあるというmeaningです（下のassumptionを見てください）。
 
-### 2枚目：BSとPLのconnection
+### 2枚目：どのasset・liabilityがflowを生んだか
 
-各companyのBSを、左がassets、右がliabilitiesとnet assetsの箱でdrawしました。
+各companyのBSを、左がassets、右がliabilitiesとnet assetsの箱でdrawし、**各cellの中に、そのitemが生んだPLのflow**をwriteしました。
 
-- **edgeのbothのendは、sameなものです。** subsidiaryのliability（NHIからのloan）は、NHIのasset（loan）です。subsidiaryのnet assetsは、NHIのasset（関係会社の株式）に対応します。
-- **edgeのlabelに、BSの残高と、そこから生まれるPLのflowを並べました。** loanからはinterest、株式からはdividendが生まれます。%は interest / 期末残高 です。
-- **箱の下で、PLがBSにconnectします。** 期首のnet assets + net income − dividend − buyback ± その他 = 期末のnet assets です。「その他」は評価差額、merger、自己株式の処分などです。
-- 箱のcellのheightは、readできるようにminimumをsetしたので、amountに正確にはproportionalではありません。companyどうしのsizeもcompareできません。
+| color | meaning |
+|---|---|
+| blueのcell | revenueを生んだもの |
+| orangeのcell | costを生んだもの。assetでも、lossを生んだ年はorange |
+| grayのcell | flowを生まない、または小さいもの |
+| greenのcell | net assets。net incomeでincreaseし、dividendとbuybackでdecreaseする |
+| dashedの箱 | client feeや人件費など、BSのitemにひもづかないflow |
+
+- cellの%は flow / 期末残高 です。
+- blueと左下のrevenueのsum − orangeと右下のcostのsum = **net income** です（scriptがrun時にcheckします）。assetのlossは、「in」からsubtractしています。
+- companyをconnectするarrowは、cellが生んだflowの行き先です。purpleはloanのinterest、greenはdividendです。例えばNAMのliability「NHIからのloan」とNHIのasset「NAMへのloan」はsameなもので、NAMではcost、NHIではrevenueを生みます。
+- cellのheightは、readできるようにminimumをsetしたので、amountに正確にはproportionalではありません。companyどうしのsizeもcompareできません。
+
+**Itemとflowをmatchするときのassumption**
+
+- **NSCの金融収益と金融費用**：itemごとの内訳がないので、「担保貸付金・現金など」（trading商品以外のassets全部）と「担保借入金など」（trading商品とNHIのloan以外のliabilities全部）にまとめました。実際には、trading商品のinterestも入ります。
+- **NSCのtrading**：assetsとliabilitiesのtrading商品のnetなので、assetsのcellにまとめてwriteしました。
+- **NHI単体の「その他」のasset**：systemやbuildingなどの固定資産をincludeするので、資産利用料とrentを生んだとassumeしました。
+- **NHI単体の金融費用**：全部borrowing・bondから生まれたとassumeしました。
+- **asset saleなど**：売ったassetは期末のBSに残らないので、ひもづけていません。
 - 関係会社の株式は取得原価baseなので、subsidiaryのnet assetsのsumとはmatchしません。
 
 ## BSとPLをcombineしたratio
@@ -233,6 +249,7 @@ ROE = net income / net assetsの期首・期末average です。
 | borrowing from NHI | 0.0 | 0.0 | 13.7 | 6.0 | 32.1 |
 | asset money trust | 35.9 | 42.1 | 44.7 | 46.8 | 69.8 |
 | asset securities | 29.3 | 21.9 | 0.0 | 0.0 | 0.0 |
+| asset shares of affiliates | 9.2 | 10.0 | 9.5 | 6.6 | 6.9 |
 <!-- /NAM -->
 
 ## Calculationしたnumberとassumption
