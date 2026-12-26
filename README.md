@@ -42,19 +42,20 @@ FY2024のNSC → NHIのdividendの「※ +50.0」は、net incomeに入らない
 
 ### 2枚目：どのasset・liabilityがflowを生んだか
 
-各companyのBSを、左がassets、右がliabilitiesとnet assetsの箱でdrawし、**各cellの中に、そのitemが生んだPLのflow**をwriteしました。
+各companyのBSを、左がassets、右がliabilitiesとnet assetsの箱でdrawしました。**PLのflowは、それを生んだitemに入るarrow、またはitemから出るarrow**です。
 
-| color | meaning |
+| arrow | meaning |
 |---|---|
-| blueのcell | revenueを生んだもの |
-| orangeのcell | costを生んだもの。assetでも、lossを生んだ年はorange |
-| grayのcell | flowを生まない、または小さいもの |
-| greenのcell | net assets。net incomeでincreaseし、dividendとbuybackでdecreaseする |
-| dashedの箱 | client feeや人件費など、BSのitemにひもづかないflow |
+| blue（outsideから入る） | assetが生んだrevenue |
+| orange（outsideへ出る） | liabilityが生んだcost。assetのlossも含む |
+| purple | NHIのloanのinterest。borrowしたcompanyのliabilityから出て、NHIのassetに入る |
+| green | dividend、share buyback。payする側のnet assetsから出て、NHIの「関係会社の株式」に入る |
+| gray | group内部のfee（sales fee、system利用料など） |
 
-- cellの%は flow / 期末残高 です。
-- blueと左下のrevenueのsum − orangeと右下のcostのsum = **net income** です（scriptがrun時にcheckします）。assetのlossは、「in」からsubtractしています。
-- companyをconnectするarrowは、cellが生んだflowの行き先です。purpleはloanのinterest、greenはdividendです。例えばNAMのliability「NHIからのloan」とNHIのasset「NAMへのloan」はsameなもので、NAMではcost、NHIではrevenueを生みます。
+- **dashedの箱**は、BSのitemにひもづかないものです。client feeが入り、人件費やtaxが出ます。
+- cellのcolorは、revenueを生んだものがblue、costやlossを生んだものがorange、flowを生まないものがgray、net assetsがgreenです。
+- 各companyで、入るarrowのsum − 出るarrowのsum（payするdividendとbuybackをexclude）= **net income** です（scriptがrun時にcheckします）。assetのlossは「in」からsubtractしています。
+- %は flow / 期末残高 です。arrowのwidthは、amountがlargeなほどthickです。
 - cellのheightは、readできるようにminimumをsetしたので、amountに正確にはproportionalではありません。companyどうしのsizeもcompareできません。
 
 **Itemとflowをmatchするときのassumption**
