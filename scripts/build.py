@@ -4,7 +4,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
-from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Polygon
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Polygon, Rectangle
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 YEARS = ["FY2022", "FY2023", "FY2024", "FY2025", "FY2026"]
@@ -173,6 +173,113 @@ def draw(y):
     plt.close(fig)
 
 
+OPEN = {"NHI_parent": 2510.710, "NSC": 642.888, "NAM": 87.654}  # FY2021末のnet assets（JPY bn）
+
+
+def bs(y):
+    """company -> (assets, liabilities + net assets)。各cellは (label, JPY bn, 種類)。"""
+    p, s, m = ((lambda i, e=e: D[e, i][y]) for e in ("NHI_parent", "NSC", "NAM"))
+    nl, ml = s("short_term_borrowing_from_NHI") + s("long_term_borrowing_from_NHI"), m("borrowing_from_NHI")
+    ol = p("short_term_loans_made") + p("long_term_loans_to_affiliates") - nl - ml
+    debt = p("short_term_borrowings") + p("long_term_borrowings") + p("bonds") + p("bonds_due_within_1y")
+    rest = lambda t, *v: t - sum(v)
+    B = {
+        "NHI": ([("NSCへのloan", nl, "loan"), ("関係会社の株式", p("shares_of_affiliates"), "eq"), ("NAMへのloan", ml, "loan"), ("other affiliatesへのloan", ol, "loan"),
+                 ("その他", rest(p("total_assets"), nl, ml, ol, p("shares_of_affiliates")), "")],
+                [("borrowing・bond", debt, "debt"), ("その他", rest(p("total_assets"), debt, p("net_assets")), ""), ("net assets", p("net_assets"), "eq")]),
+        "NSC": ([("trading商品", s("asset_trading"), ""), ("有価証券担保貸付金", s("asset_securities_financing"), ""), ("現金・預金", s("asset_cash"), ""),
+                 ("その他", rest(s("total_assets"), s("asset_trading"), s("asset_securities_financing"), s("asset_cash")), "")],
+                [("trading商品", s("liability_trading"), ""), ("有価証券担保借入金", s("liability_securities_financing"), ""),
+                 ("その他", rest(s("total_assets"), s("liability_trading"), s("liability_securities_financing"), nl, s("net_assets")), ""),
+                 ("NHIからのloan", nl, "loan"), ("net assets", s("net_assets"), "eq")]),
+        "NAM": ([("金銭の信託", m("asset_money_trust"), ""), ("有価証券", m("asset_securities"), ""),
+                 ("その他", rest(m("total_assets"), m("asset_money_trust"), m("asset_securities")), "")],
+                [("その他", rest(m("total_assets"), ml, m("net_assets")), ""), ("NHIからのloan", ml, "loan"), ("net assets", m("net_assets"), "eq")]),
+    }
+    for k, (l, r) in B.items():
+        assert all(v >= 0 for _, v, _ in l + r), (y, k)
+        assert abs(sum(v for _, v, _ in l) - sum(v for _, v, _ in r)) < .01, (y, k)
+    return B
+
+
+def bridge(e, y):
+    """net assets：期首 + net income − dividend − buyback + その他 = 期末"""
+    n = YEARS.index(y)
+    op = D[e, "net_assets"][YEARS[n - 1]] if n else OPEN[e]
+    ni, dv, bb = D[e, "net_income"][y], D[e, "dividend_paid"][y], D[e, "share_buyback"][y] if e == "NHI_parent" else 0
+    cl = D[e, "net_assets"][y]
+    return op, ni, dv, bb, cl - (op + ni - dv - bb), cl
+
+
+def ratios(e, y):
+    op, ni, *_, cl = bridge(e, y)
+    return 100 * ni / ((op + cl) / 2), 100 * cl / D[e, "total_assets"][y]
+
+
+def draw_bs(y):
+    B, E = bs(y), network(y)[0]
+    flow = lambda a, b, w: sum(e[3] for e in E if e[0] == a and e[1] == b and w in e[2])
+    s = lambda i: D["NSC", i][y]
+    fig, ax = plt.subplots(figsize=(13.4, 11.2)); ax.axis("off"); ax.set_xlim(0, 21.6); ax.set_ylim(0, 18.05)
+    fig.subplots_adjust(.005, .005, .995, .995)
+    FC = {"": "#F1F3F5", "loan": "#DCCFEA", "eq": "#BFE3D3", "debt": "#F3D3C6"}
+    ax.text(10.8, 17.6, f"BSとPLのconnection  {y}（{int(y[2:])}年3月期、JPY bn）", ha="center", va="center", fontsize=18, weight="bold", color=INK)
+    pos = {}
+
+    def sheet(k, x, w, y0, h, mn):
+        e = {"NHI": "NHI_parent"}.get(k, k)
+        ax.text(x + w, y0 + h + .75, "NHI単体" if k == "NHI" else k, ha="center", va="center", fontsize=15, weight="bold", color=INK)
+        ax.text(x + w / 2, y0 + h + .27, "assets", ha="center", va="center", fontsize=10.5, color="#5d6974")
+        ax.text(x + 1.5 * w, y0 + h + .27, "liabilities・net assets", ha="center", va="center", fontsize=10.5, color="#5d6974")
+        for side, cells in enumerate(B[k]):
+            cells = [q for q in cells if q[1] >= .05]; tot = sum(q[1] for q in cells); top = y0 + h
+            for l, v, t in cells:
+                ch = mn + (h - mn * len(cells)) * v / tot
+                ax.add_patch(Rectangle((x + side * w, top - ch), w, ch, fc=FC[t], ec=INK, lw=.8, zorder=3))
+                ax.text(x + (side + .5) * w, top - ch / 2, f"{l}\n{v:,.1f}", ha="center", va="center", fontsize=10, color=INK, zorder=4, linespacing=1.15)
+                pos[k, side, l] = (x + side * w, top - ch / 2, w); top -= ch
+        op, ni, dv, bb, ot, cl = bridge(e, y); roe, eqr = ratios(e, y)
+        ax.text(x, y0 - .2, f"net assets：期首 {op:,.1f}\n＋ net income {ni:,.1f} − dividend {dv:,.1f}" + (f" − buyback {bb:,.1f}" if bb else "") + f" {'＋' if ot >= -.05 else '−'} その他 {abs(ot):,.1f}\n= 期末 {cl:,.1f}",
+                ha="left", va="top", fontsize=10.2, color=INK, linespacing=1.4)
+        ax.text(x + 2 * w, y0 - .2, f"ROE {roe:.1f}%\n\nnet assets / assets {eqr:.1f}%" if k == "NHI" else f"ROE {roe:.1f}%", ha="right", va="top", fontsize=10.2, weight="bold", color=INK, linespacing=1.4)
+
+    sheet("NSC", .3, 3.05, 10.95, 4.9, .74); sheet("NAM", .3, 3.05, 4.9, 3.1, .74); sheet("NHI", 11.4, 3.05, 2.6, 13.25, .8)
+    ax.add_patch(FancyBboxPatch((.3, .75), 6.1, 1.5, boxstyle="round,pad=0,rounding_size=.15", fc="#EEF1F4", ec=INK, lw=.8, zorder=3))
+    ax.text(3.35, 1.5, "other affiliates\n（海外のsubsidiaryなど。BSはn/a）", ha="center", va="center", fontsize=11, color=INK, zorder=4, linespacing=1.4)
+    for yy, t in ((pos["NHI", 1, "borrowing・bond"][1], "bank\nmarket"), (pos["NHI", 1, "net assets"][1], "share-\nholder")):
+        ax.add_patch(FancyBboxPatch((19.95, yy - .7), 1.45, 1.4, boxstyle="round,pad=0,rounding_size=.15", fc="#EEF1F4", ec=INK, lw=.8, zorder=3))
+        ax.text(20.67, yy, t, ha="center", va="center", fontsize=11, weight="bold", color=INK, zorder=4)
+
+    def link(a, b, col, txt, lab, ha="left", va="bottom"):
+        mid = [9.0] if a[0] < 9 else []  # subsidiaryからのlineは、labelのために最初を水平にする
+        ax.plot([a[0], *mid, b[0]], [a[1], *([a[1]] * len(mid)), b[1]], color=col, lw=3, zorder=2, solid_capstyle="round", solid_joinstyle="round")
+        ax.text(*lab, txt, ha=ha, va=va, fontsize=10.2, color=INK, zorder=5, linespacing=1.25)
+    P, G, X = COL["loan"], COL["div"], 6.4
+    right = lambda *k: (pos[k][0] + pos[k][2], pos[k][1]); left = lambda *k: (pos[k][0], pos[k][1])
+    sh = left("NHI", 0, "関係会社の株式")
+    pct = lambda f, st: f"（{100 * f / st:.1f}%）"
+    for k, dy in (("NSC", .5), ("NAM", 0)):
+        fl = s("interest_paid_to_NHI") if k == "NSC" else flow("NAM", "NHI", "interest")
+        if (k, 1, "NHIからのloan") in pos:
+            a = right(k, 1, "NHIからのloan"); st = next(v for l, v, _ in B[k][1] if l == "NHIからのloan")
+            link(a, left("NHI", 0, f"{k}へのloan"), P, f"loan {st:,.1f}\ninterest {fl:,.1f}{pct(fl, st)}", (X + .15, a[1] + .12))
+        a = right(k, 1, "net assets"); dv = D[k, "dividend_paid"][y]
+        link(a, (sh[0], sh[1] + dy), G, f"100% hold\ndividend {dv:,.1f}", (X + .15, a[1] - .12), va="top")
+    ol = next(v for l, v, _ in B["NHI"][0] if l.startswith("other")); oi = flow("other", "NHI", "interest")
+    link((X, 1.3), left("NHI", 0, "other affiliatesへのloan"), P, f"loan {ol:,.1f}\ninterest {oi:,.1f}{pct(oi, ol)}", (X + .15, 1.18), va="top")
+    link((X, 1.85), (sh[0], sh[1] - .5), G, f"dividend {flow('other', 'NHI', 'dividend'):,.1f}", (X + .15, 1.97), va="bottom")
+    a = right("NHI", 1, "borrowing・bond"); st = B["NHI"][1][0][1]; f = D["NHI_parent", "interest_expense"][y]
+    link(a, (19.95, a[1]), COL["cost"], f"interest\n{f:,.1f}\n{pct(f, st)}", (18.75, a[1] + .15), "center")
+    a = right("NHI", 1, "net assets"); f = flow("NHI", "shareholder", "dividend")
+    link(a, (19.95, a[1]), G, f"dividend\nbuyback\n{f:,.1f}", (18.75, a[1] + .15), "center")
+    c = lambda i: D["NHI_consolidated", i][y]
+    ax.text(11.4, .55, f"NHI連結：assets {c('total_assets'):,.1f}、equity {c('total_equity'):,.1f}、net income {c('net_income'):,.1f}", ha="left", va="center", fontsize=11, color=INK)
+    ax.text(.3, .3, "purple = NHIのloan　green = net assetsと株式　%はinterest / 期末残高", ha="left", va="center", fontsize=10, color="#5d6974")
+    fig.savefig(ROOT / f"figures/bs_{y}.png", dpi=110, facecolor="white")
+    fig.savefig(ROOT / f"figures/bs_{y}.svg", facecolor="white", metadata={"Date": None})
+    plt.close(fig)
+
+
 def check():
     c = lambda e, *i: sum(D[e, k][y] for k in i)
     for y in YEARS:
@@ -203,8 +310,18 @@ def main():
             for k, (i, o, _) in income(y).items():
                 d.writerows([y, k, "in", a, l, f"{v:.3f}"] for a, l, v, _ in i)
                 d.writerows([y, k, "out", a, l, f"{v:.3f}"] for a, l, v, _ in o)
-            draw(y)
+            draw(y); draw_bs(y)
     s = (ROOT / "README.md").read_text(encoding="utf-8")
+    P = lambda i, y: D["NHI_parent", i][y]
+    loans = lambda y: P("short_term_loans_made", y) + P("long_term_loans_to_affiliates", y)
+    debt = lambda y: P("short_term_borrowings", y) + P("long_term_borrowings", y) + P("bonds", y) + P("bonds_due_within_1y", y)
+    rt = [(f"ROE {n}", [ratios(e, y)[0] for y in YEARS]) for n, e in (("NHI単体", "NHI_parent"), ("NSC", "NSC"), ("NAM", "NAM"))]
+    rt += [(f"net assets / assets {n}", [ratios(e, y)[1] for y in YEARS]) for n, e in (("NHI単体", "NHI_parent"), ("NSC", "NSC"), ("NAM", "NAM"))]
+    rt += [("NHI単体：receiveするinterest / loan残高", [100 * P("loan_interest_from_affiliates", y) / loans(y) for y in YEARS]),
+           ("NHI単体：payするinterest / borrowing・bond残高", [100 * P("interest_expense", y) / debt(y) for y in YEARS]),
+           ("NAM：金銭の信託 / net assets", [100 * D["NAM", "asset_money_trust"][y] / D["NAM", "net_assets"][y] for y in YEARS])]
+    x, z = "<!-- RATIO -->", "<!-- /RATIO -->"
+    s = s[: s.index(x) + len(x)] + "\n" + table(rt).replace("| JPY bn |", "| % |", 1) + "\n" + s[s.index(z):]
     for e, tag in {"NHI_consolidated": "CONS", "NHI_parent": "PARENT", "NSC": "NSC", "NAM": "NAM"}.items():
         a, b = f"<!-- {tag} -->", f"<!-- /{tag} -->"
         v = table([(i.replace("_", " "), [D[e, i][y] for y in YEARS]) for (x, i) in D if x == e])

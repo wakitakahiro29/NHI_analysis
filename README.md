@@ -8,7 +8,11 @@
 
 ## Graphの見方
 
-各年1枚です。boxがcompany、arrowがmoneyのflowです。
+各年に2枚あります。1枚目はmoneyのflow、2枚目はBSとPLのconnectionです。
+
+### 1枚目：moneyのflow
+
+boxがcompany、arrowがmoneyのflowです。
 
 | edge | meaning | net incomeに入るか |
 |---|---|---|
@@ -36,27 +40,65 @@
 
 FY2024のNSC → NHIのdividendの「※ +50.0」は、net incomeに入らない50.0が別にあるというmeaningです（下のassumptionを見てください）。
 
+### 2枚目：BSとPLのconnection
+
+各companyのBSを、左がassets、右がliabilitiesとnet assetsの箱でdrawしました。
+
+- **edgeのbothのendは、sameなものです。** subsidiaryのliability（NHIからのloan）は、NHIのasset（loan）です。subsidiaryのnet assetsは、NHIのasset（関係会社の株式）に対応します。
+- **edgeのlabelに、BSの残高と、そこから生まれるPLのflowを並べました。** loanからはinterest、株式からはdividendが生まれます。%は interest / 期末残高 です。
+- **箱の下で、PLがBSにconnectします。** 期首のnet assets + net income − dividend − buyback ± その他 = 期末のnet assets です。「その他」は評価差額、merger、自己株式の処分などです。
+- 箱のcellのheightは、readできるようにminimumをsetしたので、amountに正確にはproportionalではありません。companyどうしのsizeもcompareできません。
+- 関係会社の株式は取得原価baseなので、subsidiaryのnet assetsのsumとはmatchしません。
+
+## BSとPLをcombineしたratio
+
+<!-- RATIO -->
+| % | 2022/3 | 2023/3 | 2024/3 | 2025/3 | 2026/3 |
+|---|---:|---:|---:|---:|---:|
+| ROE NHI単体 | 7.0 | 6.8 | 3.5 | 5.2 | 5.3 |
+| ROE NSC | 10.7 | 5.6 | 17.6 | 23.5 | 24.4 |
+| ROE NAM | 28.6 | 29.9 | 38.1 | 58.5 | 61.6 |
+| net assets / assets NHI単体 | 28.3 | 27.1 | 23.9 | 23.2 | 20.7 |
+| net assets / assets NSC | 4.8 | 4.1 | 3.5 | 4.1 | 4.1 |
+| net assets / assets NAM | 69.4 | 70.3 | 51.6 | 56.6 | 47.6 |
+| NHI単体：receiveするinterest / loan残高 | 0.9 | 2.2 | 3.3 | 3.5 | 3.2 |
+| NHI単体：payするinterest / borrowing・bond残高 | 0.8 | 2.3 | 3.5 | 3.8 | 3.3 |
+| NAM：金銭の信託 / net assets | 41.5 | 48.0 | 74.4 | 66.8 | 90.1 |
+<!-- /RATIO -->
+
+ROE = net income / net assetsの期首・期末average です。
+
 ## Graph（年次）
 
 ### FY2026（2026年3月期）
 
 ![NHI group FY2026](figures/network_FY2026.png)
 
+![BS and PL FY2026](figures/bs_FY2026.png)
+
 ### FY2025（2025年3月期）
 
 ![NHI group FY2025](figures/network_FY2025.png)
+
+![BS and PL FY2025](figures/bs_FY2025.png)
 
 ### FY2024（2024年3月期）
 
 ![NHI group FY2024](figures/network_FY2024.png)
 
+![BS and PL FY2024](figures/bs_FY2024.png)
+
 ### FY2023（2023年3月期）
 
 ![NHI group FY2023](figures/network_FY2023.png)
 
+![BS and PL FY2023](figures/bs_FY2023.png)
+
 ### FY2022（2022年3月期）
 
 ![NHI group FY2022](figures/network_FY2022.png)
+
+![BS and PL FY2022](figures/bs_FY2022.png)
 
 ## Statementsのtable
 
@@ -157,6 +199,11 @@ FY2024のNSC → NHIのdividendの「※ +50.0」は、net incomeに入らない
 | interest paid to NHI | 6.8 | 6.8 | 6.9 | 8.7 | 12.2 |
 | short term borrowing from NHI | 104.0 | 15.9 | 133.0 | 52.7 | 70.6 |
 | long term borrowing from NHI | 470.0 | 470.0 | 470.0 | 470.0 | 495.0 |
+| asset trading | 3,407.1 | 2,897.4 | 3,850.9 | 4,622.8 | 6,738.0 |
+| asset securities financing | 6,048.4 | 8,498.2 | 9,698.4 | 7,432.3 | 6,213.5 |
+| asset cash | 1,113.1 | 1,336.7 | 1,187.7 | 1,931.1 | 1,399.3 |
+| liability trading | 2,088.3 | 2,264.4 | 3,100.6 | 3,689.9 | 3,960.0 |
+| liability securities financing | 6,143.1 | 7,284.8 | 8,714.1 | 6,501.1 | 6,718.1 |
 <!-- /NSC -->
 
 ### NAM（単体）
@@ -184,6 +231,8 @@ FY2024のNSC → NHIのdividendの「※ +50.0」は、net incomeに入らない
 | interest paid to NHI | 0.0 | 0.0 | 0.1 | 0.2 | 0.5 |
 | pretax profit | 35.5 | 35.4 | 38.7 | 53.1 | 60.2 |
 | borrowing from NHI | 0.0 | 0.0 | 13.7 | 6.0 | 32.1 |
+| asset money trust | 35.9 | 42.1 | 44.7 | 46.8 | 69.8 |
+| asset securities | 29.3 | 21.9 | 0.0 | 0.0 | 0.0 |
 <!-- /NAM -->
 
 ## Calculationしたnumberとassumption
@@ -220,8 +269,10 @@ discloseされたnumberではなく、subtractionなどでcalculateしたもの�
 | S9 | [野村アセットマネジメント 財務状況等 2024年3月期](https://www.nomura-am.co.jp/corporate/zaimu/pdf/c_202403.pdf) | NAM（FY2023・FY2024） |
 | S10 | [野村アセットマネジメント 財務状況等 2026年3月期](https://nomura-am.co.jp/corporate/zaimu/pdf/c_202603.pdf) | NAM（FY2025・FY2026） |
 | S11 | [野村ホールディングス 2026年3月期 決算短信](https://finance-frontend-pc-dist.west.edge.storage-yahoo.jp/disclosure/20260424/20260423509338.pdf) | NHI連結のcostの内訳（FY2025・FY2026） |
+| S12 | 野村證券 決算公告 [2024年3月期](https://www.nomura.co.jp/guide/pdf/20240701.pdf)・[2025年3月期](https://www.nomura.co.jp/guide/pdf/20250701.pdf) | NSCのBSの内訳（FY2024・FY2025） |
+| S13 | [野村證券 業務及び財産の状況に関する説明書 2021年3月期](https://www.nomuraholdings.com/jp/company/group/nsc/nsc/main/0111/teaserItems1/0/tableContents/02/multiFileUpload20/link/disclosure_2021.pdf) ※ | NSCのFY2022の期首net assets（NHIはS2、NAMはS8） |
 
-※ S7のPDF（2022年3月期・2023年3月期）はopenできず、search resultに表示された抜粋から、dividendをreadしました。ほかのnumberも、PDFのtextから自動でextractしたものです。importantなuseのbeforeに、原本とcompareしてください。
+※ S13と、S7のPDF（2022年3月期・2023年3月期）はopenできず、search resultに表示された抜粋からreadしました。ほかのnumberも、PDFのtextから自動でextractしたものです。importantなuseのbeforeに、原本とcompareしてください。
 
 ## Build
 
